@@ -10,6 +10,27 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  // Phones / non-Macs: "Send to my Mac" shares the link (AirDrop, Messages, Mail...), else copies it.
+  var shareUrl = "https://lippy.dev/";
+  Array.prototype.forEach.call(document.querySelectorAll(".send-mac"), function (b) {
+    var label = b.lastChild;
+    function said(t) {
+      var old = label.nodeValue; label.nodeValue = t;
+      setTimeout(function () { label.nodeValue = old; }, 2600);
+    }
+    b.addEventListener("click", function () {
+      var data = { title: "Lippy", text: "Lippy: dictate on your Mac without making a sound. Open on your Mac to download:", url: shareUrl };
+      if (navigator.share) {
+        navigator.share(data).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl).then(function () { said("Link copied: open it on your Mac"); },
+                                                     function () { said(shareUrl); });
+      } else {
+        said(shareUrl);
+      }
+    });
+  });
+
   // Demo video: no autoplay when the system asks for less motion; controls instead.
   var video = document.querySelector(".film video");
   if (video) {

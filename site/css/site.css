@@ -207,6 +207,9 @@ p { margin: 0; }
   padding: 10px 14px; border-radius: var(--r-md); background: var(--bg-2);
 }
 .not-mac .mac-note { display: block; }
+.send-mac { display: none; font: inherit; cursor: pointer; border: 0; }
+.not-mac .send-mac { display: inline-flex; }
+.not-mac .cta a.btn-primary { display: none; }
 
 /* The stage: a quiet window with the pill floating over its bottom edge */
 .stage { position: relative; margin: clamp(44px, 5vw, 60px) auto 0; max-width: 760px; padding-bottom: 26px; }
