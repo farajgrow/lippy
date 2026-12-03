@@ -19,7 +19,7 @@
       setTimeout(function () { label.nodeValue = old; }, 2600);
     }
     b.addEventListener("click", function () {
-      var data = { title: "Lippy", text: "Lippy: dictate on your Mac without making a sound. Open on your Mac to download:", url: shareUrl };
+      var data = { url: shareUrl };   // URL only: AirDrop then opens it in Safari (extra text arrives as a file Preview can't open)
       if (navigator.share) {
         navigator.share(data).catch(function () {});
       } else if (navigator.clipboard) {
