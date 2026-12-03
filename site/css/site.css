@@ -321,8 +321,8 @@ p { margin: 0; }
 .section-head p { margin-top: 14px; color: var(--muted); font-size: 19px; line-height: 1.45; letter-spacing: -0.018em; text-wrap: pretty; }
 
 /* demo video */
-.film { position: relative; border-radius: var(--r-xl); overflow: hidden; background: #1c1c20; box-shadow: var(--shadow-window); aspect-ratio: 16 / 9; }
-.film video { width: 100%; height: 100%; object-fit: cover; }
+.film { position: relative; border-radius: var(--r-xl); overflow: hidden; background: #1c1c20; box-shadow: var(--shadow-window); aspect-ratio: 1440 / 936; }
+.film video { width: 100%; height: 100%; object-fit: contain; display: block; }
 
 /* steps */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; counter-reset: step; }

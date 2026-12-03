@@ -13,8 +13,7 @@
   // Demo video: no autoplay when the system asks for less motion; controls instead.
   var video = document.querySelector(".film video");
   if (video) {
-    if (reduce) { video.removeAttribute("autoplay"); video.pause(); video.controls = true; }
-    video.addEventListener("loadeddata", function () { video.closest(".film").classList.add("has-video"); });
+        video.addEventListener("loadeddata", function () { video.closest(".film").classList.add("has-video"); });
   }
 
   // ---------------------------------------------------------------- the hero pill
