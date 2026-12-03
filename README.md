@@ -2,6 +2,10 @@
 
 **Silently mouth a sentence at your Mac's webcam, and Lippy types it wherever your cursor is.** No microphone, no sound: it's dictation for open-plan offices, libraries, calls and sleeping households.
 
+**[Download for Mac](https://github.com/farajgrow/lippy/releases/latest/download/Lippy.dmg)** · **[Watch the demo](https://lippy.dev)**
+
+> ⭐ **If you like Lippy, a star on this repo really helps more people find it.** Thank you!
+
 <!-- DEMO GIF (to do): record a 10–15 s screen capture (no other people's faces): mouth "Run the tests", the pill shows the eye, the text appears in Terminal. Save it as docs/demo.gif and move this line out of the comment:
 ![Lippy demo: mouth a sentence, the text appears in your app](docs/demo.gif)
 -->
