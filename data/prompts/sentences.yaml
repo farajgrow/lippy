@@ -1,0 +1,88 @@
+# Sentences for the "Help improve Lippy" recorder (lippy/recorder.py) and the per-speaker test set.
+#
+# ids are STABLE: labels, exports and eval results refer to them. Never renumber or reuse an id;
+# to retire a sentence, set `retired: true` (the recorder stops offering it, old clips still score).
+# Text is written the way people say it (numbers and symbols spelled out), lower case, no punctuation
+# needed: eval normalises both sides.
+#
+# groups
+#   engineer  what software engineers actually say to AI coding tools, terminals and Slack
+#   general   phonetically rich general sentences (Harvard / IEEE 1969 list, public domain) that
+#             cover lip shapes the engineer set is light on (f/v, th, w/r, rounded vowels)
+# core: true  every speaker records these, so speakers can be compared on identical text.
+#             The rest of a session is a per-speaker random sample (seeded by the speaker id).
+version: 1
+sentences:
+  # --- engineer: agents and coding tools -------------------------------------------------------
+  - {id: run_tests_again, text: run the tests again, group: engineer, core: true}
+  - {id: why_failing, text: why is this failing, group: engineer, core: true}
+  - {id: unit_test_parser, text: add a unit test for the parser, group: engineer, core: true}
+  - {id: open_pull_request, text: open a pull request for this branch, group: engineer, core: true}
+  - {id: what_error_mean, text: what does this error mean, group: engineer, core: true}
+  - {id: fix_type_errors, text: fix the type errors in this file, group: engineer, core: true}
+  - {id: explain_function, text: explain what this function does, group: engineer, core: true}
+  - {id: commit_changes, text: commit these changes with a short message, group: engineer, core: true}
+  - {id: refactor_async, text: refactor this to use async await, group: engineer}
+  - {id: rename_variable, text: rename this variable to something clearer, group: engineer}
+  - {id: endpoint_404, text: why is this endpoint returning a four oh four, group: engineer}
+  - {id: add_logging, text: add some logging around this call, group: engineer}
+  - {id: revert_last, text: revert the last commit, group: engineer}
+  - {id: run_linter, text: run the linter and fix what it finds, group: engineer}
+  - {id: write_docstring, text: write a docstring for this class, group: engineer}
+  - {id: find_usages, text: find every place this function is used, group: engineer}
+  - {id: split_function, text: split this function into smaller pieces, group: engineer}
+  - {id: null_check, text: add a null check before this line, group: engineer}
+  - {id: update_readme, text: update the readme with the new setup steps, group: engineer}
+  - {id: slow_query, text: why is this query so slow, group: engineer}
+  - {id: add_index, text: add an index on the user id column, group: engineer}
+  - {id: write_migration, text: write a migration to add this column, group: engineer}
+  - {id: mock_api, text: mock the api call in this test, group: engineer}
+  - {id: show_diff, text: show me the diff, group: engineer}
+  - {id: undo_that, text: undo that change, group: engineer}
+  - {id: keep_going, text: keep going, group: engineer}
+  - {id: looks_good_ship, text: looks good ship it, group: engineer}
+  - {id: try_different_approach, text: try a different approach, group: engineer}
+  - {id: smaller_change, text: make a smaller change this time, group: engineer}
+  - {id: dont_touch_tests, text: do not change the tests, group: engineer}
+  - {id: check_ci, text: check why the build failed on ci, group: engineer}
+  - {id: rebase_main, text: rebase this branch on main, group: engineer}
+  - {id: resolve_conflicts, text: resolve the merge conflicts, group: engineer}
+  - {id: bump_version, text: bump the version and update the changelog, group: engineer}
+  - {id: install_deps, text: install the dependencies, group: engineer}
+  - {id: env_variable, text: read the api key from an environment variable, group: engineer}
+  - {id: handle_timeout, text: handle the timeout and retry three times, group: engineer}
+  - {id: remove_dead_code, text: remove the dead code, group: engineer}
+  - {id: add_types, text: add type hints to these functions, group: engineer}
+  - {id: edge_cases, text: what edge cases am i missing, group: engineer}
+  - {id: summarise_file, text: summarise what this file does, group: engineer}
+  - {id: write_test_first, text: write a failing test first, group: engineer}
+  - {id: stack_trace, text: look at the stack trace, group: engineer}
+  - {id: print_output, text: print the output so i can see it, group: engineer}
+  - {id: run_locally, text: how do i run this locally, group: engineer}
+  - {id: delete_branch, text: delete the old feature branch, group: engineer}
+  - {id: cache_result, text: cache the result of this request, group: engineer}
+  - {id: json_response, text: return a json response instead, group: engineer}
+  - {id: validate_input, text: validate the input before saving it, group: engineer}
+  - {id: security_issue, text: is there a security issue here, group: engineer}
+  # --- engineer: Slack and review -------------------------------------------------------------
+  - {id: review_pr, text: can you review my pull request when you get a chance, group: engineer, core: true}
+  - {id: be_there_in_five, text: be there in five minutes, group: engineer}
+  - {id: looking_into_it, text: thanks i am looking into it now, group: engineer}
+  - {id: deploy_finished, text: the deploy has finished, group: engineer}
+  - {id: standup_running_late, text: running a few minutes late to standup, group: engineer}
+  - {id: pair_on_this, text: do you want to pair on this after lunch, group: engineer}
+  - {id: approved_with_comments, text: approved with a couple of small comments, group: engineer}
+  - {id: can_you_reproduce, text: can you reproduce it on your machine, group: engineer}
+  - {id: rolled_back, text: we rolled it back for now, group: engineer}
+  - {id: sounds_good, text: sounds good to me, group: engineer}
+  # --- general: Harvard sentences (IEEE 1969, public domain) ----------------------------------
+  - {id: harvard_birch_canoe, text: the birch canoe slid on the smooth planks, group: general, core: true}
+  - {id: harvard_glue_sheet, text: glue the sheet to the dark blue background, group: general}
+  - {id: harvard_depth_well, text: it is easy to tell the depth of a well, group: general}
+  - {id: harvard_chicken_leg, text: these days a chicken leg is a rare dish, group: general}
+  - {id: harvard_rice_bowls, text: rice is often served in round bowls, group: general}
+  - {id: harvard_lemon_juice, text: the juice of lemons makes fine punch, group: general}
+  - {id: harvard_box_thrown, text: the box was thrown beside the parked truck, group: general}
+  - {id: harvard_hogs_fed, text: the hogs were fed chopped corn and garbage, group: general}
+  - {id: harvard_four_hours, text: four hours of steady work faced us, group: general}
+  - {id: harvard_stockings, text: a large size in stockings is hard to sell, group: general}

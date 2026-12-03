@@ -1,0 +1,14 @@
+# Example company profile for Tanda (workforce management software). Select it with LIPPY_ORG=tanda.
+# Only Tanda's public product vocabulary belongs here: no customer, staff or internal project names.
+org_name: Tanda
+persona: >
+  A software engineer at Tanda (workforce management software: rosters, timesheets, shifts,
+  leave, payroll), often prompting an AI coding tool such as Claude Code.
+dictionary:
+  - Tanda
+  - roster
+  - timesheet
+  - shift
+  - payroll
+  - leave request
+phrases: {}

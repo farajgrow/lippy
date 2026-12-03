@@ -1,0 +1,34 @@
+# Known phrases: id -> canonical text (pasted exactly when a lip-reading guess snaps to one).
+# Common things a software engineer says to an AI coding tool. Always loaded.
+# Merged on top (see lippy/snap.py load_phrases): the org profile's phrases (lippy/org.py),
+# the 5 subvox phrases (config.AIRPODS_PHRASES) when AirPods is on, and
+# data/demo_phrases.yaml in --demo mode.
+# run_tests / open_pr are ordinary prompts too; they keep the subvox ids so the sets merge cleanly.
+run_tests: "Run the tests."
+open_pr: "Open a pull request."
+commit_changes: "Commit these changes."
+push_branch: "Push the branch."
+review_code: "Review this code."
+add_unit_tests: "Add unit tests for this function."
+refactor_function: "Refactor this function."
+fix_bug: "Fix this bug."
+explain_error: "Explain this error."
+why_failing: "Why is this failing?"
+run_linter: "Run the linter."
+fix_type_errors: "Fix the type errors."
+add_comments: "Add comments to this code."
+write_docs: "Write documentation for this."
+undo_change: "Undo the last change."
+show_diff: "Show me the diff."
+make_faster: "Make this faster."
+add_error_handling: "Add error handling."
+rename_variable: "Rename this variable."
+delete_unused: "Delete the unused code."
+start_server: "Start the dev server."
+install_deps: "Install the dependencies."
+check_logs: "Check the logs."
+find_usages: "Find where this is used."
+looks_good: "Looks good, go ahead."
+stop: "Stop."
+try_again: "Try again."
+keep_going: "Keep going."

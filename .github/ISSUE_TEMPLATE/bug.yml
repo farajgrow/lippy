@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in Lippy is broken (crash, error, permission, paste, update…). For wrong words, use "Bad transcription".
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please **don't paste API keys**, and don't attach screenshots or videos that show anyone's face.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+      placeholder: I held Right Option and mouthed a sentence. The pill showed "Something went wrong" and nothing was pasted.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Lippy
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Lippy version
+      description: Menu bar → About Lippy, or the first line of the diagnostics.
+      placeholder: "1.0.0 (202612011200)"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: "macOS 15.2, MacBook Air M2"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - DMG from GitHub Releases
+        - Built from source (tools/build_release.sh)
+        - Dev app or running from Terminal
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        **Help → Copy Diagnostics** makes a zip of logs, version, settings and permission status (no video, no keys). Drag the zip here.
+        Or paste the last lines of `~/Library/Logs/Lippy/lippy.log`.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I'm on the latest release (Lippy → Check for Updates…).
+        - label: This report contains no API keys and no images or video of anyone's face.
+          required: true

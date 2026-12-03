@@ -1,0 +1,89 @@
+name: Bad transcription
+description: Lippy typed the wrong words, or "Didn't catch that". These reports are how accuracy improves.
+labels: ["accuracy"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Wrong words are expected sometimes (lip reading is hard), but specific examples tell us what to fix.
+
+        **Warning: never attach videos or photos of other people.** A face video is personal data: only share your own, and only if you're happy for it to be public. We don't need video for most reports; the diagnostics zip has no video in it.
+  - type: textarea
+    id: mouthed
+    attributes:
+      label: What you mouthed
+      description: The exact sentence you meant.
+      placeholder: Push this to GitHub.
+    validations:
+      required: true
+  - type: textarea
+    id: typed
+    attributes:
+      label: What Lippy typed
+      description: Exactly what appeared, or "Didn't catch that" / "Didn't see your lips move". Right-click the tiny pill to see your recent transcriptions.
+      placeholder: Push this to main.
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How you said it
+      options:
+        - Silent, exaggerated
+        - Silent, natural
+        - Whispered
+        - Out loud
+    validations:
+      required: true
+  - type: dropdown
+    id: trigger
+    attributes:
+      label: How you started it
+      options:
+        - Held Right Option
+        - Clicked the tiny pill (hands-free)
+        - '"Hey Lippy"'
+    validations:
+      required: false
+  - type: input
+    id: app
+    attributes:
+      label: App you were typing into
+      placeholder: Slack / Terminal / VS Code / Gmail in Chrome…
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Conditions
+      description: Lighting (window behind you? overhead light? dim?), camera (built-in, external, Continuity Camera), distance from the screen, glasses, beard or moustache, accent. Anything that might matter.
+      placeholder: Built-in MacBook camera, evening, one overhead light, about 60 cm away, glasses.
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does this sentence go wrong?
+      options:
+        - Every time
+        - Often
+        - Once
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics zip
+      description: |
+        **Help → Copy Diagnostics**, then drag the zip here. It contains logs, the lip model's guesses, version, settings and permission status. No video, no keys.
+        Have a look inside first if you want to remove anything.
+  - type: input
+    id: version
+    attributes:
+      label: Lippy version
+      placeholder: "1.0.0"
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Checks
+      options:
+        - label: I have not attached any video or image of another person.
+          required: true
+        - label: This report contains no API keys or private information I don't want public.
+          required: true

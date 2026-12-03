@@ -1,0 +1,54 @@
+Claude
+Claude Code
+Anthropic
+pull request
+PR
+repo
+GitHub
+API
+endpoint
+async
+await
+refactor
+unit test
+integration test
+diff
+commit
+branch
+merge
+rebase
+main
+linter
+TypeScript
+JavaScript
+Python
+Ruby
+Rails
+React
+Postgres
+SQL
+migration
+schema
+staging
+production
+deploy
+CI
+pipeline
+Docker
+config
+env
+README
+function
+variable
+null
+undefined
+regex
+JSON
+YAML
+CLI
+terminal
+localhost
+Lippy
+ChatGPT
+B2B
+SaaS

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lippy: dictate without making a sound</title>
+<meta name="description" content="Lippy is a free, open-source Mac app. Mouth the words at your webcam and Lippy reads your lips and types them wherever your cursor is. No microphone, no sound.">
+<meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1b1e" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lippy">
+<meta property="og:title" content="Lippy: dictate without making a sound">
+<meta property="og:description" content="Mouth the words. Lippy reads your lips and types them anywhere on your Mac. Free and open source.">
+<meta property="og:image" content="https://lippy.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Lippy pill showing a dictated sentence, next to the words: Dictate without making a sound.">
+<meta property="og:url" content="https://lippy.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lippy: dictate without making a sound">
+<meta name="twitter:description" content="Mouth the words. Lippy reads your lips and types them anywhere on your Mac. Free and open source.">
+<meta name="twitter:image" content="https://lippy.dev/assets/og.png">
+<meta name="twitter:image:alt" content="The Lippy pill showing a dictated sentence, next to the words: Dictate without making a sound.">
+
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/site.css">
+<script>
+  // Before first paint: less motion if the system asks for it; flag non-Mac visitors.
+  (function () {
+    var d = document.documentElement;
+    try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("rm"); } catch (e) {}
+    var ua = navigator.userAgent || "", mobile = /iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (mobile || !/Macintosh|Mac OS X/.test(ua)) d.classList.add("not-mac");
+  })();
+</script>
+<script src="js/site.js" defer></script>
+<script src="js/ionize.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lips" viewBox="0 0 24 24"><path fill="currentColor" d="M2.6 11.9C4.5 8.6 6.9 6.9 8.8 7.2c1 .2 2 .8 3.2.8s2.2-.6 3.2-.8c1.9-.3 4.3 1.4 6.2 4.7-3-.4-6.2-.6-9.4-.6s-6.4.2-9.4.6zM2.6 12.9c3-.4 6.2-.4 9.4-.4s6.4 0 9.4.4c-2 3.1-5.4 4.7-9.4 4.7s-7.4-1.6-9.4-4.7z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 19.5h14"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m3.5 8.5 3 3 6-7"/></symbol>
+    <symbol id="i-checkc" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="m6.5 10.3 2.3 2.3 4.7-5.2"/></g></symbol>
+    <symbol id="i-cursor" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h1.5M11.5 3.5H13M10 3.5v13M7 16.5h1.5M11.5 16.5H13"/></g></symbol>
+    <symbol id="i-nod" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="9" r="5.5"/><path d="M10 16.5v1.5M7.5 1.5 10 3l2.5-1.5"/></g></symbol>
+    <symbol id="i-q" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="5" rx="2"/><rect x="2.5" y="11.5" width="15" height="5" rx="2"/></g></symbol>
+    <symbol id="i-tune" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 3v14M10 3v14M16 3v14"/><circle cx="4" cy="12" r="1.9" fill="var(--bg)"/><circle cx="10" cy="7" r="1.9" fill="var(--bg)"/><circle cx="16" cy="13" r="1.9" fill="var(--bg)"/></g></symbol>
+    <symbol id="i-style" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5 8 3.5l5 13M4.8 12h6.4"/><path d="M14 9.5h3M14 13h3M14 16.5h3"/></g></symbol>
+    <symbol id="i-book" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h9.5a2 2 0 0 1 2 2v11H6a2 2 0 0 1-2-2v-11z"/><path d="M4 14.5a2 2 0 0 1 2-2h9.5M7.5 7h5"/></g></symbol>
+    <symbol id="i-key" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="10" rx="2.5"/><path d="M6 8.5h.01M10 8.5h.01M14 8.5h.01M7 12h6"/></g></symbol>
+    <symbol id="i-hands" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="13.5" width="10" height="3.5" rx="1.75"/><path d="M10 3v6M7 6.5 10 9.5l3-3"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></g></symbol>
+    <symbol id="i-seal" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5 16 5v4.5c0 3.8-2.6 6.6-6 8-3.4-1.4-6-4.2-6-8V5z"/><path d="m7.3 10 1.9 1.9 3.6-4"/></g></symbol>
+    <symbol id="i-cam" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="11" height="9" rx="2"/><path d="m13.5 9 4-2.5v7l-4-2.5"/></g></symbol>
+    <symbol id="i-chip" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="10" height="10" rx="2"/><path d="M8 2.5V5M12 2.5V5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5"/></g></symbol>
+    <symbol id="i-text" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h8"/></g></symbol>
+    <symbol id="i-laptop" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="13" height="9" rx="1.5"/><path d="M1.5 16h17"/></g></symbol>
+    <symbol id="i-cloud" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 15.5h8.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 5.3 8 3.75 3.75 0 0 0 6 15.5z"/></symbol>
+    <symbol id="i-micoff" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5M3 3l14 14"/></g></symbol>
+    <symbol id="i-term" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="m6 8 2.5 2L6 12M10.5 12.5h3.5"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4.5 3.5h11a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H9l-3.5 3v-3h-1a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="m3 5.5 7 5.5 7-5.5"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#main" aria-label="Lippy, back to top"><img src="assets/icon-256.png" alt="" width="28" height="28">Lippy</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-gh" href="https://github.com/farajgrow/lippy"><svg aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <img class="hero-icon" src="assets/icon-256.png" alt="" width="96" height="96">
+      <h1 id="hero-title">Dictate without making a sound.</h1>
+      <p class="lede">Mouth the words. Lippy reads your lips and types them anywhere on your Mac.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/farajgrow/lippy/releases/latest/download/Lippy.dmg"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>Download for Mac</a>
+        <a class="btn btn-quiet" href="https://github.com/farajgrow/lippy"><svg aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a>
+      </div>
+      <p class="fine">Free · Open source · macOS 14.6+ · Apple Silicon</p>
+      <p class="mac-note">Lippy runs on Macs with Apple Silicon. Open this page on your Mac to download it.</p>
+
+      <div class="stage" aria-label="Animated example: Lippy reads a mouthed sentence and pastes it into a document">
+        <div class="stage-glow"></div>
+        <div class="float-chip chip-a" aria-hidden="true"><svg><use href="#i-micoff"/></svg>Microphone off</div>
+        <div class="float-chip chip-b" aria-hidden="true"><svg><use href="#i-chip"/></svg>Read on this Mac</div>
+        <div class="window" aria-hidden="true">
+          <div class="window-bar"><i></i><i></i><i></i><span>Notes to self</span></div>
+          <div class="doc" id="doc">
+            <p><span class="typed" data-seed>Hold the key, mouth a sentence, let go.</span></p>
+            <p id="doc-line"><span class="caret"></span></p>
+          </div>
+        </div>
+        <div class="pill-dock" aria-hidden="true">
+          <div class="pill" id="hero-pill" data-state="listening">
+            <div class="pill-halo"></div>
+            <div class="pill-body"></div>
+            <div class="pill-rim"></div>
+            <div class="pill-layer l-listening"><svg class="lips"><use href="#i-lips"/></svg></div>
+            <div class="pill-layer l-thinking"><div class="spinner"></div></div>
+            <div class="pill-layer l-preview">
+              <div class="pill-text" id="pv-text">Run the tests and tell me what fails.</div>
+              <div class="pill-hint"><b>Nod</b> or <b>⌥</b> to paste  ·  <b>shake</b> to discard  ·  click to edit</div>
+            </div>
+            <div class="pill-layer l-confirm">
+              <div class="pill-head">Did you mean…?</div>
+              <div class="opt on" id="opt-a">Can we push standup to ten?</div>
+              <div class="opt" id="opt-b">Can we push stand up to two?</div>
+              <div class="pill-hint">Click one to check or fix it  ·  <b>⌥</b> paste the first</div>
+            </div>
+            <div class="pill-layer l-done"><span class="tick"><svg><use href="#i-check"/></svg></span>Pasted</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="where">
+      <p class="where-title">For everywhere you can’t talk out loud</p>
+      <div class="marquee">
+        <ul class="marquee-track"><li>In an open-plan office</li><li>On a call</li><li>Next to a sleeping baby</li><li>In a library</li><li>On a crowded train</li><li>In a meeting</li><li>With a sore throat</li><li>At 2 a.m.</li></ul>
+        <ul class="marquee-track" aria-hidden="true"><li>In an open-plan office</li><li>On a call</li><li>Next to a sleeping baby</li><li>In a library</li><li>On a crowded train</li><li>In a meeting</li><li>With a sore throat</li><li>At 2 a.m.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="section-head center">
+        <h2 id="demo-title">See it type what you mouth.</h2>
+        <p>No microphone, no sound. Just your webcam and your lips.</p>
+      </div>
+      <div class="film">
+        <video muted autoplay loop playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Demo: mouthing a sentence at the webcam, and Lippy typing it into an app">
+          <source src="assets/demo.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-title">How it works</h2>
+        <p>Put your cursor where the text should go: an editor, a terminal, a chat, an email.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-art" aria-hidden="true">
+            <div class="pill static" data-state="listening">
+              <div class="pill-halo"></div><div class="pill-body"></div><div class="pill-rim"></div>
+              <div class="pill-layer l-listening"><svg class="lips"><use href="#i-lips"/></svg></div>
+            </div>
+          </div>
+          <h3>Hold your key and mouth it</h3>
+          <p>Hold <kbd>⌥</kbd> and silently mouth your sentence at the camera, exaggerating a little. Then let go.</p>
+        </li>
+        <li class="step">
+          <div class="step-art" aria-hidden="true">
+            <div class="pill static wide" data-state="preview">
+              <div class="pill-halo"></div><div class="pill-body"></div><div class="pill-rim"></div>
+              <div class="pill-layer l-preview">
+                <div class="pill-text">Running five minutes late, start without me.</div>
+                <div class="pill-hint"><b>Nod</b> to paste  ·  <b>shake</b> to discard</div>
+              </div>
+            </div>
+          </div>
+          <h3>Check the preview</h3>
+          <p>A couple of seconds later the pill shows what it read. If it isn't sure, it asks “Did you mean…?”</p>
+        </li>
+        <li class="step">
+          <div class="step-art" aria-hidden="true">
+            <div class="pill static" data-state="done" style="--w:128px">
+              <div class="pill-halo"></div><div class="pill-body"></div><div class="pill-rim"></div>
+              <div class="pill-layer l-done"><span class="tick"><svg><use href="#i-check"/></svg></span>Pasted</div>
+            </div>
+          </div>
+          <h3>Nod to paste</h3>
+          <p>Nod, or tap the key, and it’s typed at your cursor. Shake your head to discard it, or click the text to fix it first.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="styles" aria-labelledby="styles-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="styles-title">Writes like the app you’re in.</h2>
+        <p>Mouth it once. Lippy keeps it close to your words in a terminal, casual in chat and in full sentences in email. You can set the style for any app.</p>
+      </div>
+      <div class="styles">
+        <div class="said">
+          <span class="said-label"><svg aria-hidden="true"><use href="#i-lips"/></svg>You mouth</span>
+          <p>“running five minutes late start without me”</p>
+        </div>
+        <div class="outs">
+          <figure class="out">
+            <figcaption class="tag"><svg aria-hidden="true"><use href="#i-term"/></svg>Terminal and AI tools</figcaption>
+            <p class="mono">Running five minutes late, start without me.</p>
+          </figure>
+          <figure class="out">
+            <figcaption class="tag"><svg aria-hidden="true"><use href="#i-chat"/></svg>Chat</figcaption>
+            <p>running 5 min late, start without me</p>
+          </figure>
+          <figure class="out">
+            <figcaption class="tag"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email</figcaption>
+            <p>Hi all, I’m running about five minutes late. Please start without me.</p>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="features-title">Made to stay out of your way</h2>
+      </div>
+      <div class="groups">
+        <div class="group">
+          <div><h3>Reads you, not just your lips</h3><p>Your hands can stay on the keyboard, or nowhere near it.</p></div>
+          <dl class="feats">
+            <div class="feat"><dt><svg aria-hidden="true"><use href="#i-nod"/></svg>Nod to paste, shake to discard</dt><dd>Answer the preview with your head. A tap of the key or a click works too.</dd></div>
+            <div class="feat"><dt><svg aria-hidden="true"><use href="#i-q"/></svg>“Did you mean…?”</dt><dd>When it’s unsure, it shows two readings. Pick one, or click to edit it.</dd></div>
+            <div class="feat wide"><dt><svg aria-hidden="true"><use href="#i-tune"/></svg>Tunes itself to your lips</dt><dd>A short calibration during setup tunes the lip reader to your mouth. After that it keeps learning from the dictations you paste, and only keeps a new version if it measurably beats the previous one on sentences it didn’t train on.</dd></div>
+          </dl>
+        </div>
+        <div class="group">
+          <div><h3>Fits how you work</h3><p>Whatever app you’re in, whatever key you like.</p></div>
+          <dl class="feats">
+            <div class="feat"><dt><svg aria-hidden="true"><use href="#i-cursor"/></svg>Works in any app</dt><dd>It types wherever your cursor is, and puts your clipboard back afterwards.</dd></div>
+            <div class="feat"><dt><svg aria-hidden="true"><use href="#i-book"/></svg>Dictionary and snippets</dt><dd>Teach it names and jargon. Mouth a short trigger like “my standup” to paste a whole saved text.</dd></div>
+            <div class="feat"><dt><svg aria-hidden="true"><use href="#i-key"/></svg>Any key as the hotkey</dt><dd>A single key, a combo or a mouse button. Hold it while you mouth, or tap to start and tap to finish.</dd></div>
+            <div class="feat"><dt><svg aria-hidden="true"><use href="#i-hands"/></svg>Hands-free mode</dt><dd>Click the small pill at the bottom of your screen and start mouthing. Or mouth “Hey Lippy” (beta).</dd></div>
+          </dl>
+        </div>
+        <div class="group">
+          <div><h3>A proper Mac app</h3><p>Small, quiet, and it looks after itself.</p></div>
+          <dl class="feats">
+            <div class="feat"><dt><svg aria-hidden="true"><use href="#i-moon"/></svg>Light and dark</dt><dd>Follows your Mac’s appearance. The pill’s glow comes in chromatic, metallic or soft.</dd></div>
+            <div class="feat"><dt><svg aria-hidden="true"><use href="#i-seal"/></svg>Signed, notarised, up to date</dt><dd>Signed and notarised for macOS, and it updates itself.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="privacy-title">Your face stays on your Mac.</h2>
+        <p>Lip reading happens on your Mac. Only text goes out, to clean it up, using your own API key.</p>
+      </div>
+      <div class="privacy-grid">
+        <figure class="flow" aria-label="Where your data goes" style="margin:0">
+          <div class="zone zone-mac">
+            <div class="zone-label"><svg aria-hidden="true"><use href="#i-laptop"/></svg>On your Mac</div>
+            <ol class="chain">
+              <li><span class="node"><svg aria-hidden="true"><use href="#i-cam"/></svg></span><span>Camera<small>Only while you dictate*</small></span></li>
+              <li><span class="node ring"><svg aria-hidden="true"><use href="#i-lips"/></svg></span><span>Lip reading<small>Runs locally on Apple Silicon</small></span></li>
+              <li><span class="node"><svg aria-hidden="true"><use href="#i-text"/></svg></span><span>Recognised text<small>What Lippy thinks you mouthed</small></span></li>
+              <li><span class="node"><svg aria-hidden="true"><use href="#i-cursor"/></svg></span><span>Typed at your cursor</span></li>
+            </ol>
+          </div>
+          <div class="zone zone-cloud">
+            <div class="zone-label"><svg aria-hidden="true"><use href="#i-cloud"/></svg>Anthropic’s Claude, with your API key</div>
+            <ol class="chain">
+              <li><span class="node"><svg aria-hidden="true"><use href="#i-text"/></svg></span><span>Text in, cleaned-up text back<small>Never video, images or sound</small></span></li>
+            </ol>
+          </div>
+        </figure>
+        <ul class="facts">
+          <li><svg aria-hidden="true"><use href="#i-checkc"/></svg><div><strong>Lip reading runs on your Mac.</strong><span>The camera, face tracking and lip-reading model all run locally. Your mouth video never leaves the Mac.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-checkc"/></svg><div><strong>The camera is only used while you dictate.</strong><span>It switches on when you start and off when you finish. No microphone, ever. (*Unless you turn on the optional &ldquo;Hey Lippy&rdquo; beta, which watches for the phrase while Lippy is open.)</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-checkc"/></svg><div><strong>Text goes to Claude with your own key.</strong><span>The recognised text is sent to Anthropic’s Claude to turn it into a clean sentence. If you leave screen context on, a little nearby text goes too, with anything that looks like a password, key or token blanked out. You can switch it off.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-checkc"/></svg><div><strong>Learning stays local.</strong><span>The small mouth clips Lippy learns from are kept on your Mac, never uploaded. Turn learning off or delete them all in Settings.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-checkc"/></svg><div><strong>No account, no analytics.</strong><span>There’s no Lippy server. History, settings and your key live on your Mac.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-title">Before you download</h2>
+      </div>
+      <dl class="reqs">
+        <div class="req"><dt>Mac</dt><dd>Apple Silicon<small>M1 or later</small></dd></div>
+        <div class="req"><dt>System</dt><dd>macOS 14.6 or later<small>Sonoma and up</small></dd></div>
+        <div class="req"><dt>Camera</dt><dd>Any webcam<small>The built-in one is fine</small></dd></div>
+        <div class="req"><dt>Disk</dt><dd>About 3 GB free<small>The 1 GB lip-reading model downloads on first run</small></dd></div>
+        <div class="req"><dt>Account</dt><dd>Anthropic API key<small>You pay Anthropic directly</small></dd></div>
+      </dl>
+      <div class="faq">
+        <details>
+          <summary>Is it free?</summary>
+          <div class="a"><p>Yes. Lippy is free and its code is open source under the <a href="https://github.com/farajgrow/lippy/blob/main/LICENSE">Apache-2.0 licence</a>. The only cost is Claude, which you pay Anthropic for directly with your own API key: typically a cent or two per dictation.</p></div>
+        </details>
+        <details>
+          <summary>Why does it need an Anthropic API key?</summary>
+          <div class="a"><p>Lip reading on its own gets a lot of sentences slightly wrong, because many sounds look the same on the lips. Claude repairs the reading using which sounds look alike and the app you’re typing into. Each person uses their own key; Lippy has no server and no account. Get a key at <a href="https://console.anthropic.com/">console.anthropic.com</a>.</p></div>
+        </details>
+        <details>
+          <summary>How accurate is it?</summary>
+          <div class="a"><p>It’s lip reading, so it’s less accurate than voice dictation. That’s why there’s a preview before anything is pasted, and alternatives when it isn’t sure. It reads you best with light from the front, facing the camera, with your face reasonably large in the frame, and mouthing a little more than you normally would.</p><p>It gets better as it learns your lips and the fixes you make.</p></div>
+        </details>
+        <details>
+          <summary>What happens the first time I open it?</summary>
+          <div class="a"><p>A setup window walks you through the Camera, Accessibility and Input Monitoring permissions, your API key, a camera check and a short calibration. The lip-reading model (about 1 GB) downloads once in the background while you do this.</p></div>
+        </details>
+        <details>
+          <summary>Does it use the microphone?</summary>
+          <div class="a"><p>No, never. It only uses the camera. You can mouth out loud too, but it’s made for silent mouthing.</p></div>
+        </details>
+        <details>
+          <summary>Can I use it for work?</summary>
+          <div class="a"><p>The code, yes. The lip-reading model’s weights are a different matter: they were trained on research datasets and are for non-commercial use only. Read the <a href="https://github.com/farajgrow/lippy/blob/main/MODEL_LICENSE.md">model licence</a> before using Lippy at a company.</p></div>
+        </details>
+        <details>
+          <summary>Does it work on Intel Macs, Windows or Linux?</summary>
+          <div class="a"><p>No. It needs Apple Silicon and macOS 14.6 or later.</p></div>
+        </details>
+        <details>
+          <summary>Can it read other people’s lips?</summary>
+          <div class="a"><p>It’s built for the person at the keyboard, facing their own camera. Please don’t point it at anyone who hasn’t agreed.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closer" aria-labelledby="closer-title">
+    <div class="wrap">
+      <img src="assets/icon-256.png" alt="" width="72" height="72">
+      <h2 id="closer-title" class="shine">Try Lippy on your Mac.</h2>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/farajgrow/lippy/releases/latest/download/Lippy.dmg"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>Download for Mac</a>
+      </div>
+      <p class="fine">Free · Open source · macOS 14.6+ · Apple Silicon</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span class="brand"><img src="assets/icon-256.png" alt="" width="20" height="20">Lippy</span>
+    <span>Made by <a href="https://github.com/farajgrow">@farajgrow</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/farajgrow/lippy">GitHub</a>
+      <a href="https://github.com/farajgrow/lippy/releases">Releases</a>
+      <a href="https://github.com/farajgrow/lippy/blob/main/LICENSE">Licence (Apache-2.0)</a>
+      <a href="https://github.com/farajgrow/lippy/blob/main/MODEL_LICENSE.md">Model licence</a>
+      <a href="https://github.com/farajgrow/lippy/issues">Report a problem</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

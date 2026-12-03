@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- The demo video's poster (site/assets/poster.jpg, 16:9). Render: tools/site/render_assets.sh -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../site/css/site.css">
+<style>
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #1c1c20; }
+  :root {
+    --c1: #7debfa; --c2: #70a8fa; --c3: #b47dfa; --c4: #fa8ae8; --c5: #fac87d; --glint: #fff; --glint-2: #ebebeb;
+    --chrome: conic-gradient(from 210deg, var(--c1), var(--c2), var(--glint), var(--c3), var(--c4), var(--glint-2), var(--c5), var(--c1));
+    --halo-o: .45; --pill: rgba(52, 52, 58, .86); --glyph: #b9b7ff;
+  }
+  .scene { position: relative; width: 1280px; height: 720px; display: grid; place-items: center; }
+  .glow { position: absolute; inset: 0; background:
+      radial-gradient(420px 260px at 50% 58%, rgba(112,168,250,.22), transparent 70%),
+      radial-gradient(360px 220px at 36% 66%, rgba(250,138,232,.12), transparent 70%),
+      radial-gradient(360px 220px at 66% 48%, rgba(125,235,250,.12), transparent 70%); }
+  .stack { position: relative; display: grid; justify-items: center; gap: 34px; }
+  .pill { --w: 560px; --h: 112px; --r: 22px; }
+  .pill .pill-text { font-size: 19px; }
+  .cap { font: 500 17px/1.4 var(--font-ui); color: rgba(235,235,245,.55); letter-spacing: -.01em; }
+  .pill[data-state="preview"] .pill-rim { opacity: 1; }
+  .pill[data-state="preview"] .pill-halo { opacity: .5; }
+</style></head>
+<body><div class="scene">
+  <div class="glow"></div>
+  <div class="stack">
+    <div class="pill static" data-state="preview">
+      <div class="pill-halo"></div><div class="pill-body"></div><div class="pill-rim"></div>
+      <div class="pill-layer l-preview">
+        <div class="pill-text">Run the tests and tell me what fails.</div>
+        <div class="pill-hint"><b>Nod</b> to paste  ·  <b>shake</b> to discard  ·  click to edit</div>
+      </div>
+    </div>
+    <div class="cap">Mouthed silently at the webcam. Typed at the cursor.</div>
+  </div>
+</div></body></html>

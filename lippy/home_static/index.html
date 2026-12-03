@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-appearance="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Lippy</title>
+  <script>
+    /* Resolve light / dark before the first paint (no flash). data-appearance is the requested
+       mode (system / light / dark); data-theme is what the page actually shows. app.js keeps
+       both up to date from the bridge (app.info.appearance, the "appearance" event). */
+    (function () {
+      var r = document.documentElement, q = new URLSearchParams(location.search);
+      var a = q.get("appearance") || q.get("theme") || "system";
+      if (a !== "light" && a !== "dark") a = "system";
+      var dark = a === "dark" || (a === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      r.dataset.appearance = a;
+      r.dataset.theme = dark ? "dark" : "light";
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lippy) r.classList.add("native");
+      if (q.has("still")) r.classList.add("still");
+      /* glow style (app.js keeps it in step with app.info): ?glow=auto|chromatic|metallic|soft|off */
+      var g = q.get("glow") || "auto";
+      r.dataset.glowOn = g === "off" ? "false" : "true";
+      r.dataset.glow = g === "chromatic" || g === "metallic" || g === "soft" ? g : (dark ? "metallic" : "chromatic");
+    })();
+  </script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Lippy">
+      <div class="titlebar-space" aria-hidden="true"></div>
+
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path class="brand-mark-lips" d="M2.6 11.9C4.5 8.6 6.9 6.9 8.8 7.2c1 .2 2 .8 3.2.8s2.2-.6 3.2-.8c1.9-.3 4.3 1.4 6.2 4.7-3-.4-6.2-.6-9.4-.6s-6.4.2-9.4.6zM2.6 12.9c3-.4 6.2-.4 9.4-.4s6.4 0 9.4.4c-2 3.1-5.4 4.7-9.4 4.7s-7.4-1.6-9.4-4.7z"/></svg>
+        </span>
+        <span class="brand-name">Lippy</span>
+      </div>
+
+      <nav class="nav nav-main" aria-label="Sections">
+        <span class="nav-indicator" aria-hidden="true"></span>
+        <button class="nav-item" data-page="home" type="button"><span class="ico" data-icon="home"></span>Home</button>
+        <button class="nav-item" data-page="history" type="button"><span class="ico" data-icon="history"></span>History</button>
+        <button class="nav-item" data-page="dictionary" type="button"><span class="ico" data-icon="book"></span>Dictionary</button>
+        <button class="nav-item" data-page="snippets" type="button"><span class="ico" data-icon="snippet"></span>Snippets</button>
+        <button class="nav-item" data-page="style" type="button"><span class="ico" data-icon="style"></span>Style</button>
+      </nav>
+
+      <section class="setup-card" id="setup" hidden aria-labelledby="setup-title">
+        <div class="setup-head">
+          <h2 id="setup-title" class="setup-title">Finish setting up</h2>
+          <span class="setup-count" id="setup-count"></span>
+        </div>
+        <div class="setup-bar" role="progressbar" aria-labelledby="setup-title" aria-valuemin="0" aria-valuemax="100" id="setup-bar"><span></span></div>
+        <ul class="setup-list" id="setup-list"></ul>
+      </section>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="nav nav-bottom">
+        <button class="nav-item" type="button" id="btn-improve" hidden><span class="ico" data-icon="heart"></span>Help improve Lippy</button>
+        <button class="nav-item" type="button" id="btn-settings"><span class="ico" data-icon="gear"></span>Settings</button>
+        <div class="menu-wrap">
+          <button class="nav-item" type="button" id="btn-help" aria-haspopup="menu" aria-expanded="false" aria-controls="help-menu"><span class="ico" data-icon="help"></span>Help</button>
+          <div class="menu" id="help-menu" role="menu" hidden aria-label="Help">
+            <button role="menuitem" type="button" data-action="copy_diagnostics"><span class="ico" data-icon="copy"></span>Copy diagnostics</button>
+            <button role="menuitem" type="button" data-action="report_problem"><span class="ico" data-icon="flag"></span>Report a problem</button>
+            <button role="menuitem" type="button" data-action="open_log"><span class="ico" data-icon="doc"></span>Open log</button>
+          </div>
+        </div>
+        <div class="version" id="version"></div>
+      </div>
+    </aside>
+
+    <main class="main" id="main" tabindex="-1">
+      <div class="topstrip" aria-hidden="true"></div>
+      <div class="view" id="view"></div>
+    </main>
+  </div>
+
+  <dialog class="confirm" id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-body"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-quiet" value="cancel" type="submit">Cancel</button>
+        <button class="btn btn-danger" value="ok" type="submit" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="mock.js"></script>
+  <script src="bridge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

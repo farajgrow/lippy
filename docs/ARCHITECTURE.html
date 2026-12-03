@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>How Lippy Works</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~68ch) with wide figures; sections follow the path a prompt takes. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #16181d;
+  --muted: #5b6070;
+  --line: #d9dce3;
+  --accent: #b8324f;        /* lips: the one hue that carries emphasis */
+  --accent-soft: #f6e3e8;
+  --cloud: #2f5fa8;         /* things that leave the Mac */
+  --cloud-soft: #e3ebf7;
+  --s-lip: #eb6834;         /* chart series 1: lip model alone */
+  --s-claude: #2a78d6;      /* chart series 2: with Claude */
+  --code-bg: #eceef2;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --f-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111317; --surface: #191c22; --fg: #eceef3; --muted: #a3a9b8; --line: #2e333d;
+  --accent: #f0708d; --accent-soft: #3a1c25; --cloud: #7fa8ea; --cloud-soft: #1b2638;
+  --s-lip: #d95926; --s-claude: #3987e5; --code-bg: #23272f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111317; --surface: #191c22; --fg: #eceef3; --muted: #a3a9b8; --line: #2e333d;
+  --accent: #f0708d; --accent-soft: #3a1c25; --cloud: #7fa8ea; --cloud-soft: #1b2638;
+  --s-lip: #d95926; --s-claude: #3987e5; --code-bg: #23272f; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 16px/1.62 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 3rem 5rem; display: grid; gap: 3.25rem; }
+.col { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.3rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.12rem; font-weight: 700; margin-top: 0.4rem; }
+p { margin: 0; }
+section { display: grid; gap: 1rem; }
+.eyebrow { font: 500 0.78rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+code { background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 4px; }
+ul, ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+strong { font-weight: 600; }
+
+/* summary strip: the five stages, in order */
+.steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+.steps li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.steps li::before { counter-increment: s; content: counter(s); font: 500 0.8rem/1 var(--f-mono); color: var(--accent); }
+.steps b { font-family: var(--f-display); font-size: 1.02rem; }
+.steps span { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 440px) { .steps { grid-template-columns: 1fr; } }
+
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.fact { display: grid; gap: 2px; }
+.fact .n { font: 700 1.9rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.fact .l { font-size: 0.86rem; color: var(--muted); }
+
+figure { margin: 0; display: grid; gap: 0.6rem; }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; overflow-x: auto; }
+.fig svg { display: block; width: 100%; height: auto; min-width: 620px; color: var(--fg); }
+figcaption { font-size: 0.9rem; color: var(--muted); max-width: 72ch; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.76rem/1.2 var(--f-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.best { color: var(--s-claude); font-weight: 600; }
+
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: 68ch; }
+.qa { display: grid; gap: 0.9rem; }
+.qa div { display: grid; gap: 0.2rem; max-width: 70ch; }
+.qa b { font-family: var(--f-display); font-size: 1.02rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.two > * { min-width: 0; }
+@media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+
+/* chart */
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+#tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 0.82rem; padding: 6px 9px; border-radius: 6px; max-width: 240px; z-index: 5; }
+.bar { cursor: default; }
+.bar:hover, .bar:focus { opacity: 0.85; outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<header style="display:grid; gap:1rem">
+  <div class="eyebrow">Tanda hackathon · architecture</div>
+  <h1>How Lippy works</h1>
+  <p class="lede">You silently mouth a sentence at your Mac. Lippy reads your lips, works out what you meant, and types it into whatever app you're using. This page walks through every part, in the order a prompt travels through them.</p>
+</header>
+
+<section>
+  <div class="eyebrow">The short version</div>
+  <h2>Five stages, one direction</h2>
+  <ol class="steps">
+    <li><b>See</b><span>The webcam tracks 468 points on your face and cuts out a 96×96 picture of your mouth, 25 times a second.</span></li>
+    <li><b>Trigger</b><span>Mouthing "Hey Lippy" or holding Right Option starts a recording. A pause or letting go ends it.</span></li>
+    <li><b>Read lips</b><span>A lip-reading model turns the mouth video into its 10 best guesses at the words.</span></li>
+    <li><b>Decide</b><span>A known phrase or the AirPods settles it, or Claude rebuilds the sentence from the guesses.</span></li>
+    <li><b>Type</b><span>A pill previews the text. Nod (or tap the key) and it's pasted at your cursor.</span></li>
+  </ol>
+  <div class="facts" style="margin-top:.6rem">
+    <div class="fact"><span class="n">23 / 30</span><span class="l">test sentences exactly right</span></div>
+    <div class="fact"><span class="n">7 / 30</span><span class="l">from lip-reading alone</span></div>
+    <div class="fact"><span class="n">≈ 2.5 s</span><span class="l">key release → text</span></div>
+    <div class="fact"><span class="n">0</span><span class="l">video frames leave the Mac</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">System map</div>
+  <h2>What runs where</h2>
+  <p class="col">Everything that touches video runs on the Mac. The only things that leave it are a few lines of text sent to Claude. The AirPods are a second, independent sensor: a teammate's app (subvox) recognises trained phrases from jaw motion and tells Lippy over the local network.</p>
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 760 440" role="img" aria-label="System map: camera to face tracking to lip-reading model to the decide step to the preview pill and paste, all on the Mac. Claude in the cloud receives guesses and returns clean text. AirPods phrases arrive over UDP. A stage view shows live events.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+          <marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--cloud)"/></marker>
+          <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        </defs>
+        <!-- Mac boundary -->
+        <rect x="16" y="100" width="728" height="324" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <text x="32" y="122" font-size="12" font-family="IBM Plex Mono, monospace" fill="var(--muted)">YOUR MAC · VIDEO NEVER LEAVES</text>
+        <!-- Cloud -->
+        <rect x="455" y="22" width="130" height="52" rx="10" fill="var(--cloud-soft)" stroke="var(--cloud)" stroke-width="1.5"/>
+        <text x="520" y="44" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cloud)">Claude Opus 5.5</text>
+        <text x="520" y="62" text-anchor="middle" font-size="11" fill="var(--cloud)">cloud · fast mode</text>
+
+        <!-- Row A: main flow -->
+        <g font-size="12.5" text-anchor="middle" fill="currentColor">
+          <rect x="32" y="140" width="104" height="52" rx="9" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="84" y="162" font-weight="600">Camera</text><text x="84" y="179" font-size="11" fill="var(--muted)">OpenCV</text>
+          <rect x="182" y="140" width="104" height="52" rx="9" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="234" y="162" font-weight="600">Face tracking</text><text x="234" y="179" font-size="11" fill="var(--muted)">MediaPipe</text>
+          <rect x="332" y="140" width="104" height="52" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="384" y="162" font-weight="600">Lip reading</text><text x="384" y="179" font-size="11" fill="var(--muted)">Auto-AVSR</text>
+          <rect x="482" y="140" width="104" height="52" rx="9" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="534" y="162" font-weight="600">Decide</text><text x="534" y="179" font-size="11" fill="var(--muted)">fusion</text>
+          <rect x="632" y="140" width="96" height="52" rx="9" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="680" y="162" font-weight="600">Preview pill</text><text x="680" y="179" font-size="11" fill="var(--muted)">on screen</text>
+        </g>
+        <g stroke="currentColor" stroke-width="1.4" fill="none">
+          <line x1="136" y1="166" x2="180" y2="166" marker-end="url(#ar)"/>
+          <line x1="286" y1="166" x2="330" y2="166" marker-end="url(#ar)"/>
+          <line x1="436" y1="166" x2="480" y2="166" marker-end="url(#ar)"/>
+          <line x1="586" y1="166" x2="630" y2="166" marker-end="url(#ar)"/>
+        </g>
+        <g font-size="10.5" text-anchor="middle" fill="var(--muted)">
+          <text x="158" y="156">25 fps</text>
+          <text x="308" y="150">mouth</text><text x="308" y="161">96×96</text>
+          <text x="458" y="150">top 10</text><text x="458" y="161">guesses</text>
+          <text x="608" y="156">text</text>
+        </g>
+        <!-- Claude round trip -->
+        <line x1="508" y1="140" x2="508" y2="76" stroke="var(--cloud)" stroke-width="1.5" marker-end="url(#arC)"/>
+        <line x1="560" y1="76" x2="560" y2="138" stroke="var(--cloud)" stroke-width="1.5" marker-end="url(#arC)"/>
+        <text x="500" y="112" text-anchor="end" font-size="10.5" fill="var(--cloud)">guesses + app</text>
+        <text x="568" y="112" font-size="10.5" fill="var(--cloud)">clean text</text>
+
+        <!-- Row B -->
+        <g font-size="12.5" text-anchor="middle" fill="currentColor">
+          <rect x="182" y="250" width="104" height="58" rx="9" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="234" y="272" font-weight="600">Triggers</text><text x="234" y="288" font-size="10.5" fill="var(--muted)">Hey Lippy · key</text><text x="234" y="301" font-size="10.5" fill="var(--muted)">pause · nod</text>
+          <rect x="632" y="250" width="96" height="58" rx="9" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="680" y="272" font-weight="600">Paste</text><text x="680" y="288" font-size="10.5" fill="var(--muted)">⌘V into the</text><text x="680" y="301" font-size="10.5" fill="var(--muted)">focused app</text>
+        </g>
+        <line x1="234" y1="192" x2="234" y2="248" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+        <text x="242" y="224" font-size="10.5" fill="var(--muted)">landmarks</text>
+        <line x1="286" y1="262" x2="356" y2="194" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+        <text x="330" y="244" font-size="10.5" fill="var(--muted)">start / stop</text>
+        <line x1="680" y1="192" x2="680" y2="248" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+        <text x="688" y="224" font-size="10.5" fill="var(--muted)">nod</text>
+
+        <!-- Row C -->
+        <g font-size="12.5" text-anchor="middle" fill="currentColor">
+          <rect x="332" y="352" width="104" height="52" rx="9" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="384" y="374" font-weight="600">AirPods</text><text x="384" y="391" font-size="10.5" fill="var(--muted)">via subvox app</text>
+          <rect x="632" y="352" width="96" height="52" rx="9" fill="var(--surface)" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <text x="680" y="374" font-weight="600">Stage view</text><text x="680" y="391" font-size="10.5" fill="var(--muted)">browser</text>
+        </g>
+        <line x1="436" y1="368" x2="520" y2="194" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+        <text x="486" y="300" font-size="10.5" fill="var(--muted)">phrase</text><text x="486" y="312" font-size="10.5" fill="var(--muted)">(UDP)</text>
+        <line x1="560" y1="192" x2="650" y2="350" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+        <text x="596" y="338" font-size="10.5" fill="var(--muted)">live events</text>
+      </svg>
+    </div>
+    <figcaption>Figure 1. Data flows left to right on the Mac. Only the guesses and the name of the app you're typing into cross to Claude. The AirPods add an independent vote into the decide step.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">Timing</div>
+  <h2>One prompt, second by second</h2>
+  <p class="col">The clock starts when you stop mouthing. With Right Option, letting go of the key ends the recording at once. Hands-free, Lippy waits for 1.5 seconds of stillness to be sure you've finished. The connection to Claude is opened while you're still mouthing, so the request doesn't wait for it.</p>
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 760 200" role="img" aria-label="Timeline: with Right Option, lip reading takes about 1.3 seconds and Claude about 1.2, so text appears at about 2.5 seconds. Hands-free adds a 1.5 second pause first, so text appears at about 4 seconds.">
+        <!-- scale: x = 150 + t*130, t in seconds, 0..4.5 -->
+        <g font-size="12" fill="currentColor">
+          <text x="140" y="62" text-anchor="end" font-weight="600">Right Option</text>
+          <text x="140" y="122" text-anchor="end" font-weight="600">"Hey Lippy"</text>
+        </g>
+        <!-- row 1 -->
+        <rect x="150" y="44" width="169" height="28" rx="4" fill="var(--accent)"/>
+        <text x="234.5" y="63" text-anchor="middle" font-size="11.5" fill="var(--surface)" font-weight="600">lip reading 1.3 s</text>
+        <rect x="321" y="44" width="154" height="28" rx="4" fill="var(--cloud)"/>
+        <text x="398" y="63" text-anchor="middle" font-size="11.5" fill="var(--surface)" font-weight="600">Claude 1.2 s</text>
+        <text x="483" y="63" font-size="11.5" fill="currentColor">text at ≈ 2.5 s</text>
+        <!-- row 2 -->
+        <rect x="150" y="104" width="193" height="28" rx="4" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="246.5" y="123" text-anchor="middle" font-size="11.5" fill="var(--muted)">wait for pause 1.5 s</text>
+        <rect x="345" y="104" width="167" height="28" rx="4" fill="var(--accent)"/>
+        <text x="428.5" y="123" text-anchor="middle" font-size="11.5" fill="var(--surface)" font-weight="600">lip reading 1.3 s</text>
+        <rect x="514" y="104" width="154" height="28" rx="4" fill="var(--cloud)"/>
+        <text x="591" y="123" text-anchor="middle" font-size="11.5" fill="var(--surface)" font-weight="600">Claude 1.2 s</text>
+        <text x="676" y="123" font-size="11.5" fill="currentColor">≈ 4 s</text>
+        <!-- axis -->
+        <line x1="150" y1="152" x2="735" y2="152" stroke="var(--line)" stroke-width="1"/>
+        <g font-size="11" fill="var(--muted)" text-anchor="middle" font-family="IBM Plex Mono, monospace">
+          <line x1="150" y1="148" x2="150" y2="156" stroke="var(--muted)"/><text x="150" y="172">0 s</text>
+          <line x1="280" y1="148" x2="280" y2="156" stroke="var(--muted)"/><text x="280" y="172">1</text>
+          <line x1="410" y1="148" x2="410" y2="156" stroke="var(--muted)"/><text x="410" y="172">2</text>
+          <line x1="540" y1="148" x2="540" y2="156" stroke="var(--muted)"/><text x="540" y="172">3</text>
+          <line x1="670" y1="148" x2="670" y2="156" stroke="var(--muted)"/><text x="670" y="172">4</text>
+        </g>
+        <text x="150" y="194" font-size="11" fill="var(--muted)">seconds after you stop mouthing</text>
+      </svg>
+    </div>
+    <figcaption>Figure 2. Typical timings from the test runs: lip reading averaged 1.34 s per clip and Claude about 1.15 s in fast mode. Long or garbled sentences take longer, because the model has more to read and Claude has more to work out.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">Stage 1 · See</div>
+  <h2>Turning your face into what the model expects</h2>
+  <div class="col" style="display:grid; gap:.8rem">
+    <p>The camera runs all the time at 25 frames per second, the rate the lip-reading model was trained on. For every frame, Google's <strong>MediaPipe FaceMesh</strong> finds 468 points on the face: lips, eyes, nose and jawline.</p>
+    <p>Those points do two jobs:</p>
+    <ul>
+      <li><strong>Mouth crop.</strong> The face is rotated and scaled to line up with an average face, then a <strong>96×96 grayscale square</strong> centred on the lips is cut out. This copies the preparation used on the model's training videos exactly. Get it wrong and accuracy collapses, so live and recorded clips go through the same code. The stage view shows this square as "what the model sees".</li>
+      <li><strong>Cheap signals.</strong> How open the mouth is, how wide, and how pressed together the lips are. These drive the wake phrase, the end-of-speech pause and the nod/shake gestures, without running the heavy model.</li>
+    </ul>
+    <p>Frames are processed in memory and thrown away. Nothing is saved unless you're deliberately recording test clips.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Stage 2 · Trigger</div>
+  <h2>Knowing when you've started and stopped</h2>
+  <div class="two">
+    <div style="display:grid; gap:.6rem">
+      <h3>Hands-free: "Hey Lippy"</h3>
+      <p>You record 10 takes of yourself silently mouthing "Hey Lippy". Lippy keeps the shape of each take as a short curve of the three mouth signals over time. While idle, it compares the last few seconds of your mouth against those curves. The comparison is <strong>dynamic time warping</strong>, which matches shapes even when you say it faster or slower. It only fires if your mouth was still just before, so it isn't set off mid-conversation.</p>
+    </div>
+    <div style="display:grid; gap:.6rem">
+      <h3>Manual: Right Option</h3>
+      <p>Hold the key while you mouth and let go when done. It's instant and the most reliable, so it's the fallback on stage. A quick tap confirms a preview. Lippy keeps the last 0.6 s of frames, so the first syllable isn't lost while it decides a press is a hold.</p>
+    </div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>What ends a recording</th><th>Applies to</th><th class="num">Value</th></tr></thead>
+      <tbody>
+        <tr><td>You let go of Right Option</td><td>Key</td><td class="num">instant</td></tr>
+        <tr><td>Mouth still after you've been mouthing</td><td>Hey Lippy</td><td class="num">1.5 s</td></tr>
+        <tr><td>Face out of view (turned away, hand over mouth)</td><td>Hey Lippy</td><td class="num">1 s</td></tr>
+        <tr><td>Mouth never moved after the wake phrase</td><td>Hey Lippy</td><td class="num">6 s</td></tr>
+        <tr><td>Hard time limit (long dictations are read in chunks as you go)</td><td>Both</td><td class="num">120 s</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Stage 3 · Read lips</div>
+  <h2>The lip-reading model</h2>
+  <div class="col" style="display:grid; gap:.8rem">
+    <p>Lippy uses <strong>Auto-AVSR</strong>, an open-source visual speech recognition model from Imperial College London. It was trained on a few thousand hours of people talking on camera: BBC and TED videos (LRS2, LRS3) plus YouTube collections (VoxCeleb2, AVSpeech). It sees video only, no audio.</p>
+    <ul>
+      <li>A 3D convolutional front end and a <strong>Conformer</strong> encoder turn the sequence of mouth images into features describing lip movement.</li>
+      <li>A transformer decoder runs a <strong>beam search</strong>: it keeps the 15 most promising partial sentences at each step, and returns the <strong>10 best complete guesses</strong> with scores. The original code throws away all but the first guess; Lippy keeps all 10, because the right words are often spread across them.</li>
+      <li>The encoder runs on the Mac's GPU (Apple Metal) and the search on the CPU. A typical clip takes about 1.3 s.</li>
+    </ul>
+    <p>Two facts about lip reading shape everything after this point:</p>
+    <ul>
+      <li><strong>Many sounds look the same on the lips.</strong> P, B and M all close the lips; F and V both touch teeth to lip; T, D, N, S and Z happen behind the teeth. So "run the tests", "bun the desks" and "one that desk" look almost identical. These are called homophenes.</li>
+      <li><strong>The model makes up fluent English when your mouth isn't moving,</strong> because its built-in language sense fills the gap. So Lippy first checks that your lips actually moved. If they didn't, it says so instead of sending invented text to Claude.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Stage 4 · Decide</div>
+  <h2>From 10 guesses to one sentence</h2>
+  <p class="col">The decide step tries the cheap, certain answers first and only calls Claude when it needs to. The two shortcuts need no network call. A confident AirPods match that agrees with the camera, or a very close lip-shape match to a known phrase, is pasted straight away.</p>
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 760 380" role="img" aria-label="Decision flow: if the AirPods are confident and agree with the camera, paste the exact phrase. Else if the guesses closely match a known phrase, paste it. Else Claude rebuilds the sentence; if confident enough show the preview, otherwise ask to try again.">
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <g font-size="12.5" fill="currentColor" text-anchor="middle">
+          <rect x="40" y="16" width="250" height="40" rx="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+          <text x="165" y="41" font-weight="600">10 guesses (+ AirPods phrase?)</text>
+
+          <rect x="40" y="86" width="250" height="52" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="165" y="108" font-weight="600">AirPods confident and</text><text x="165" y="125" font-weight="600">camera agrees?</text>
+
+          <rect x="40" y="168" width="250" height="52" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="165" y="190" font-weight="600">Guesses match a known</text><text x="165" y="207" font-weight="600">phrase by lip shape (≥ 92)?</text>
+
+          <rect x="40" y="250" width="250" height="52" rx="8" fill="var(--cloud-soft)" stroke="var(--cloud)" stroke-width="1.5"/>
+          <text x="165" y="272" font-weight="600" fill="var(--cloud)">Claude rebuilds the sentence</text><text x="165" y="289" font-size="11" fill="var(--cloud)">with AirPods hint if they disagreed</text>
+
+          <rect x="40" y="326" width="250" height="40" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="165" y="351" font-weight="600">Confidence ≥ 0.35?</text>
+
+          <rect x="420" y="86" width="300" height="52" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="570" y="108" font-weight="600">Paste the exact phrase</text><text x="570" y="125" font-size="11" fill="var(--muted)">no network call · pasted automatically</text>
+          <rect x="420" y="168" width="300" height="52" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="570" y="190" font-weight="600">Paste the exact phrase</text><text x="570" y="207" font-size="11" fill="var(--muted)">no network call · pasted automatically</text>
+          <rect x="420" y="290" width="140" height="52" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+          <text x="490" y="312" font-weight="600">Show preview</text><text x="490" y="329" font-size="11" fill="var(--muted)">nod to paste</text>
+          <rect x="580" y="290" width="140" height="52" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <text x="650" y="312" font-weight="600">"Didn't catch</text><text x="650" y="329" font-weight="600">that"</text>
+        </g>
+        <g stroke="currentColor" stroke-width="1.4" fill="none">
+          <line x1="165" y1="56" x2="165" y2="84" marker-end="url(#ar2)"/>
+          <line x1="165" y1="138" x2="165" y2="166" marker-end="url(#ar2)"/>
+          <line x1="165" y1="220" x2="165" y2="248" marker-end="url(#ar2)"/>
+          <line x1="165" y1="302" x2="165" y2="324" marker-end="url(#ar2)"/>
+          <line x1="290" y1="112" x2="418" y2="112" marker-end="url(#ar2)"/>
+          <line x1="290" y1="194" x2="418" y2="194" marker-end="url(#ar2)"/>
+          <polyline points="290,346 380,346 380,316 418,316" marker-end="url(#ar2)"/>
+          <polyline points="380,346 380,362 650,362 650,344" marker-end="url(#ar2)"/>
+        </g>
+        <g font-size="11" fill="var(--muted)">
+          <text x="300" y="106">yes</text><text x="300" y="188">yes</text>
+          <text x="173" y="155">no</text><text x="173" y="237">no</text>
+          <text x="388" y="310">yes</text><text x="520" y="376">no</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Figure 3. The decide step (<code>lippy/fusion.py</code>). The top two exits are instant and pasted without a preview. Everything else goes to Claude and is previewed first.</figcaption>
+  </figure>
+
+  <div class="col" style="display:grid; gap:.8rem">
+    <h3>Phrase matching by lip shape</h3>
+    <p>Before comparing a guess with the known phrases (the 5 demo sentences plus about 25 common engineering prompts), Lippy rewrites both into <strong>lip-shape classes</strong>: p, b and m become one symbol, f and v another, and so on. Then it fuzzy-matches them. "Bun the desks" and "Run the tests" fold to nearly the same string, so the match survives the exact confusions lip reading makes. On made-up garbled test text, this raised correct matches from 29 to 404 out of 600.</p>
+
+    <h3>What Claude is given</h3>
+    <ul>
+      <li>The <strong>10 ranked guesses</strong> with scores.</li>
+      <li>A fixed briefing: which sounds look alike, that small words get dropped, that <strong>agreement between guesses is the strongest evidence</strong>, that the speaker is a Tanda engineer who may say anything, the known phrases, and a vocabulary list (Tanda, roster, timesheet, async, diff…). This part is cached by the API, so it isn't re-processed on every call.</li>
+      <li><strong>The app you're typing into</strong>, which sets the style: close to your words for AI tools and terminals, casual for Slack, full sentences for email.</li>
+      <li>The AirPods phrase, if they heard one but disagreed with the camera.</li>
+    </ul>
+    <p>Claude answers in a fixed format (text, confidence, matched phrase, a short note) that the app can read reliably, and the text streams into the pill as it arrives. If Claude gives up but the top guesses clearly agree with each other, Lippy keeps the lip reading rather than saying "didn't catch that".</p>
+    <p>Claude <strong>rebuilds</strong>, it doesn't just pick. From "had a new disease for the water export" it produced <strong>"Add a unit test for the roster export."</strong> No single guess was right, but the lip shapes, the vocabulary and the context pointed there.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Stage 5 · Type</div>
+  <h2>Preview, confirm, paste</h2>
+  <div class="col" style="display:grid; gap:.8rem">
+    <p>The <strong>pill</strong> is a small floating panel at the bottom of the screen. It shows "Listening…", then the text as Claude writes it, with the raw lip reading in grey underneath. It's built so it can never take focus from the app you're typing in.</p>
+    <ul>
+      <li><strong>Nod</strong> (from head-pose tracking) or <strong>tap Right Option</strong> to paste. <strong>Shake your head</strong> to throw it away. It disappears after 10 s if you do nothing.</li>
+      <li>Known-phrase and AirPods results are pasted <strong>automatically</strong>, because they're near-certain. Claude's results always get a preview, so a wrong reading never lands in your terminal unseen.</li>
+      <li>Pasting puts the text on the clipboard, presses ⌘V for you, then puts your previous clipboard back. It never presses Enter, so nothing is sent until you choose to.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Hardware</div>
+  <h2>The AirPods track</h2>
+  <div class="col" style="display:grid; gap:.8rem">
+    <p>AirPods Pro report head motion to apps about 25 times a second through Apple's <code>CMHeadphoneMotionManager</code>. Jaw movement shakes the head very slightly, and that shows up in this signal. The teammates' <strong>subvox</strong> app records about 10 takes of each demo phrase, then matches new motion against those templates with dynamic time warping, the same technique as "Hey Lippy". A statistical test checks that the signal really separates the phrases rather than matching by luck.</p>
+    <p>When subvox recognises a phrase, it sends Lippy one small message on the local network: <code>{"label": "run_tests", "distance": 0.41, "margin": 0.22}</code>. Lippy treats it as an independent vote. It's decisive when it agrees with the camera, a strong hint for Claude when it doesn't, and enough on its own when the camera can't see your mouth.</p>
+    <div class="callout">AirPods also have a sensor built specifically to detect speech vibrations, but its data stays inside the earbuds' H2 chip. No app, in any language, can read it. Lippy uses the motion data that apps can access, and the camera does the open-vocabulary work.</div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Results</div>
+  <h2>How accurate it is</h2>
+  <p class="col">Thirty test clips: 10 sentences (5 demo phrases, 5 free-form prompts), each said three ways. All the clips are of one person. There was no personal calibration and no fine-tuning, so nothing was tuned to the speaker.</p>
+  <figure>
+    <div class="fig">
+      <div class="legend" aria-hidden="true"><span><i style="background:var(--s-lip)"></i>Lip reading alone</span><span><i style="background:var(--s-claude)"></i>With Claude</span></div>
+      <svg id="chart" viewBox="0 0 760 236" role="img" aria-label="Sentences exactly right out of 10. Out loud: lip reading alone 4, with Claude 7. Silent and exaggerated: 2 versus 9. Silent and natural: 1 versus 7." style="margin-top:8px"></svg>
+    </div>
+    <figcaption>Figure 4. Sentences that came out exactly right, out of 10 per style. Claude turns 7 of 30 into 23 of 30. Exaggerated silent mouthing does best of all, because the lips move more and Claude's repair has more to work with.</figcaption>
+  </figure>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>How it was said</th><th class="num">Words wrong: lip reading</th><th class="num">Words wrong: with Claude</th><th class="num">Exact: lip reading</th><th class="num">Exact: with Claude</th></tr></thead>
+      <tbody>
+        <tr><td>Out loud</td><td class="num">30%</td><td class="num">13%</td><td class="num">4 / 10</td><td class="num">7 / 10</td></tr>
+        <tr><td>Silent, exaggerated</td><td class="num">42%</td><td class="num best">4.5%</td><td class="num">2 / 10</td><td class="num best">9 / 10</td></tr>
+        <tr><td>Silent, natural</td><td class="num">54%</td><td class="num">16%</td><td class="num">1 / 10</td><td class="num">7 / 10</td></tr>
+        <tr><td><strong>All 30</strong></td><td class="num">42%</td><td class="num"><strong>11%</strong></td><td class="num">7 / 30</td><td class="num"><strong>23 / 30</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:.6rem">Decisions the measurements made</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Option tested</th><th class="num">Words wrong</th><th class="num">Time</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Claude Opus 5.5</strong></td><td class="num">10%</td><td class="num">2.00 s</td><td>Kept: most accurate</td></tr>
+        <tr><td>Claude Sonnet 5.5</td><td class="num">14%</td><td class="num">1.92 s</td><td>Barely faster, less accurate</td></tr>
+        <tr><td>Claude Haiku 5.5</td><td class="num">24%</td><td class="num">1.78 s</td><td>Barely faster, much less accurate</td></tr>
+        <tr><td><strong>Opus fast mode</strong></td><td class="num">same model</td><td class="num">1.15 s</td><td>Kept: same answers, faster (6 clips timed)</td></tr>
+        <tr><td>Jev (TypeSafe) as a fast judge in front of Claude</td><td class="num">17 / 30 exact</td><td class="num">0.27 s</td><td>Switched off: confidently picked literal guesses like "Had a unit test…"; it can choose but can't repair</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">The app around it</div>
+  <h2>Packaging, controls and the demo screen</h2>
+  <div class="two">
+    <div style="display:grid; gap:.6rem">
+      <h3>Lippy.app</h3>
+      <p>A small compiled launcher (written in C) starts Python inside the app itself. macOS therefore treats <strong>Lippy</strong>, not Terminal, as the app asking for the camera, Accessibility and Input Monitoring, and the permissions show up under its name. It lives in the menu bar with no Dock icon, like Wispr Flow.</p>
+      <h3>Menu bar</h3>
+      <p>On/off, the "Hey Lippy" toggle and calibration, cleanup level (light fix or full rewrite), auto-paste, API keys, permission status and launch at login. Keys are stored only on the Mac, in a file readable just by the user.</p>
+    </div>
+    <div style="display:grid; gap:.6rem">
+      <h3>Stage view</h3>
+      <p>A local web page (<code>127.0.0.1:8765</code>) for the projector. It shows the live camera with the lip outline, the 96×96 crop the model sees, the 10 guesses as score bars, Claude's text streaming in, the AirPods signal, and each paste with timings. It's fed by an internal event stream, so it shows exactly what the app is doing, live.</p>
+      <h3>Measurement tools</h3>
+      <p><code>record_clip.py</code> records labelled test clips. <code>eval.py</code> scores raw guesses, phrase matching, each Claude model and Jev against the labels. Every number on this page came from them.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">For the judges</div>
+  <h2>Questions you'll probably get</h2>
+  <div class="qa">
+    <div><b>Isn't this just lip reading plus ChatGPT?</b><p>The two-stage idea (vision model, then a language model repairs it) matches current research, such as VALLR. The work is in what surrounds it. Lippy keeps 10 guesses instead of one, matches phrases by lip shape, refuses to read a still mouth, tells Claude which sounds look alike, adds context from the app you're in, adds an AirPods vote, and decides when it's safe to paste without asking.</p></div>
+    <div><b>How accurate is it, honestly?</b><p>On 30 test clips from one speaker: 23 of 30 sentences exactly right overall, 9 of 10 when mouthing is exaggerated, and about 1 word in 9 wrong. A first-time user will start lower until they learn to exaggerate. Lip reading on its own got only 7 of 30.</p></div>
+    <div><b>Does video go to the cloud?</b><p>No. Face tracking, lip reading and the AirPods matching all run on the Mac. Only the text guesses and the app name are sent to Claude.</p></div>
+    <div><b>Why not just use voice?</b><p>Open offices, libraries, meetings, late at night, or kitchens and worksites too loud for a microphone. Tanda's own engineers sit side by side talking to their AI tools.</p></div>
+    <div><b>How is this different from Subvocal?</b><p>Subvocal is building $499 radio-sensing glasses, shipping in 2027. Lippy works today with the webcam and AirPods you already own. A camera can't see the tongue, so the language-model repair is how it closes the gap.</p></div>
+    <div><b>Why is it 2–4 seconds and not instant?</b><p>About 1.3 s of lip reading and 1.2 s for Claude. We measured the alternatives: smaller models were barely faster and less accurate, so we kept the best model in fast mode. Next would be lip reading in chunks while you're still mouthing.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Limits</div>
+  <h2>What it can't do yet</h2>
+  <ul class="col">
+    <li>Accuracy numbers come from one speaker. Other people, and natural (small) mouthing, score lower.</li>
+    <li>"Hey Lippy" is calibrated to one face. Guests should use Right Option.</li>
+    <li>Long sentences are slower, because lip reading time grows with length.</li>
+    <li>It runs on a Mac with the project installed. A standalone download would need bundling and Apple notarisation.</li>
+    <li>The biggest next gain is fine-tuning the lip model on silent mouthing from several people.</li>
+  </ul>
+</section>
+
+</div>
+<div id="tip" hidden></div>
+
+<script>
+(function () {
+  // Exact sentences out of 10, by condition. Source: tools/eval.py --judge on 30 labelled clips.
+  const data = [
+    { cond: "Out loud", lip: 4, claude: 7 },
+    { cond: "Silent, exaggerated", lip: 2, claude: 9 },
+    { cond: "Silent, natural", lip: 1, claude: 7 },
+  ];
+  const svg = document.getElementById("chart");
+  const NS = "http://www.w3.org/2000/svg";
+  const x0 = 170, x1 = 720, max = 10, scale = (x1 - x0) / max;
+  const rowH = 64, barH = 20, top = 12;
+  const el = (n, a, txt) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+
+  // recessive grid + axis labels
+  for (let v = 0; v <= max; v += 2) {
+    const x = x0 + v * scale;
+    svg.appendChild(el("line", { x1: x, y1: top - 4, x2: x, y2: top + rowH * data.length - 6, stroke: "var(--line)", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x, y: top + rowH * data.length + 12, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)", "font-family": "IBM Plex Mono, monospace" }, v));
+  }
+  svg.appendChild(el("text", { x: x0, y: top + rowH * data.length + 30, "font-size": 11, fill: "var(--muted)" }, "sentences exactly right, out of 10"));
+
+  const tip = document.getElementById("tip");
+  const show = (evt, msg) => { tip.textContent = msg; tip.hidden = false; move(evt); };
+  const move = (evt) => { const p = evt.touches ? evt.touches[0] : evt; tip.style.left = Math.min(window.innerWidth - 250, p.clientX + 14) + "px"; tip.style.top = (p.clientY + 14) + "px"; };
+  const hide = () => { tip.hidden = true; };
+
+  data.forEach((d, i) => {
+    const y = top + i * rowH;
+    svg.appendChild(el("text", { x: x0 - 12, y: y + barH + 6, "text-anchor": "end", "font-size": 12.5, fill: "currentColor", "font-weight": 600 }, d.cond));
+    [["lip", "Lip reading alone", "var(--s-lip)", 0], ["claude", "With Claude", "var(--s-claude)", barH + 2]].forEach(([key, name, color, dy]) => {
+      const v = d[key], w = Math.max(v * scale, 2);
+      // bar: square at the baseline, 4px rounded data end
+      const r = Math.min(4, w / 2);
+      const path = `M${x0},${y + dy} H${x0 + w - r} Q${x0 + w},${y + dy} ${x0 + w},${y + dy + r} V${y + dy + barH - r} Q${x0 + w},${y + dy + barH} ${x0 + w - r},${y + dy + barH} H${x0} Z`;
+      const b = el("path", { d: path, fill: color, class: "bar", tabindex: 0, "aria-label": `${d.cond}, ${name}: ${v} of 10` });
+      const msg = `${d.cond} · ${name}: ${v} of 10 exactly right`;
+      b.addEventListener("mouseenter", (e) => show(e, msg));
+      b.addEventListener("mousemove", move);
+      b.addEventListener("mouseleave", hide);
+      b.addEventListener("focus", () => { const r = b.getBoundingClientRect(); show({ clientX: r.right, clientY: r.top }, msg); });
+      b.addEventListener("blur", hide);
+      svg.appendChild(b);
+      svg.appendChild(el("text", { x: x0 + w + 6, y: y + dy + barH - 5, "font-size": 12, fill: "currentColor", "font-family": "IBM Plex Mono, monospace" }, v));
+    });
+  });
+})();
+</script>
+</body>
+</html>

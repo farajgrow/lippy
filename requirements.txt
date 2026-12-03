@@ -1,0 +1,22 @@
+# Python 3.12 only (mediapipe 0.10.21 has no 3.13 wheels)
+mediapipe==0.10.21
+torch
+torchvision
+torchaudio
+pytorch-lightning
+sentencepiece
+scikit-image
+opencv-python
+numpy<2
+gdown
+anthropic
+pynput
+pyobjc-core
+pyobjc-framework-Cocoa
+pyobjc-framework-Quartz
+pyobjc-framework-WebKit
+rapidfuzz
+pyyaml
+pytest
+pyobjc-framework-AVFoundation
+pyobjc-framework-ServiceManagement

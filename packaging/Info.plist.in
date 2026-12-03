@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleName</key>
+	<string>Lippy</string>
+	<key>CFBundleDisplayName</key>
+	<string>Lippy</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.lippy.Lippy</string>
+	<key>CFBundleExecutable</key>
+	<string>Lippy</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@BUILD@</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.6</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSUIElement</key>
+	<false/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Lippy reads your lips through the camera. Video never leaves your Mac.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Lippy reads the title of your active browser tab so its cleanup fits what you are writing.</string>
+	<key>LippyRepo</key>
+	<string>@REPO@</string>
+</dict>
+</plist>

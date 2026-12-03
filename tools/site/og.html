@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- The social card (site/assets/og.png, 1200x630). Render: tools/site/render_assets.sh -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../site/css/site.css">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #fbfbfc; }
+  .card { position: relative; width: 1200px; height: 630px; padding: 76px 84px; }
+  .glow { position: absolute; inset: 0; background:
+      radial-gradient(520px 340px at 88% 92%, rgba(79,140,240,.20), transparent 70%),
+      radial-gradient(420px 300px at 62% 105%, rgba(230,99,210,.14), transparent 70%),
+      radial-gradient(380px 260px at 104% 40%, rgba(79,210,230,.16), transparent 70%); }
+  .brand { position: relative; display: flex; align-items: center; gap: 16px; font: 600 34px/1 var(--font-display); letter-spacing: -.02em; color: #1d1d1f; }
+  .brand img { width: 64px; height: 64px; }
+  h1 { position: relative; margin-top: 58px; font: 700 82px/1.02 var(--font-display); letter-spacing: -.04em; color: #1d1d1f; max-width: 9.5em; }
+  p { position: relative; margin-top: 22px; font-size: 28px; color: #6e6e73; letter-spacing: -.02em; }
+  .dock { position: absolute; right: 70px; bottom: 64px; }
+  .pill { --w: 470px; --h: 118px; --r: 22px; font-size: 15px; }
+  .pill .pill-text { font-size: 20px; }
+  .pill .pill-hint { font-size: 14px; }
+  .pill[data-state="preview"] .pill-rim { opacity: 1; }
+  .pill[data-state="preview"] .pill-halo { opacity: .5; }
+</style></head>
+<body><div class="card">
+  <div class="glow"></div>
+  <div class="brand"><img src="../../site/assets/icon-256.png" alt="">Lippy</div>
+  <h1>Dictate without making a sound.</h1>
+  <p>Free and open source, for Mac.</p>
+  <div class="dock">
+    <div class="pill static" data-state="preview">
+      <div class="pill-halo"></div><div class="pill-body"></div><div class="pill-rim"></div>
+      <div class="pill-layer l-preview">
+        <div class="pill-text">Run the tests and tell me what fails.</div>
+        <div class="pill-hint"><b>Nod</b> to paste  ·  <b>shake</b> to discard  ·  click to edit</div>
+      </div>
+    </div>
+  </div>
+</div></body></html>

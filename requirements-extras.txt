@@ -1,0 +1,5 @@
+# Optional extras, not needed for the normal app. Install with:
+#   .venv/bin/pip install -r requirements-extras.txt
+# Jev fast judge (official TypeSafe AI SDK; NOT the "typesafe-ai" shim). Also set LIPPY_JEV=1.
+# Off by default: it lowered accuracy on the 30 test clips (17/30 vs 23/30 exact).
+typesafe-sdk==0.7.5

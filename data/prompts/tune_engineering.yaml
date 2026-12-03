@@ -1,0 +1,47 @@
+# Engineering sentences: what engineers say to Claude Code, terminals, PRs and Slack standups.
+#
+# The setup window's "Tune Lippy to your lips" step (lippy/onboarding.py) records one silent,
+# exaggerated take of each sentence it picks from here, for the personal tune-up (lippy/adapter.py).
+# Clips stay on this Mac (consent_version "local-only").
+#
+# ids are STABLE (clip file names use them): never renumber or reuse one. Text is shown to the user
+# as written; labels are lower-cased without punctuation (contrib.normalize_text).
+# Keep sentences 3-10 words, easy to mouth, with varied lip shapes; no names, no secrets.
+version: 1
+sentences:
+  - {id: te_run_the_tests_and_fix, text: "Run the tests and fix any failures", group: engineer}
+  - {id: te_open_a_pull_request_for, text: "Open a pull request for this branch", group: engineer}
+  - {id: te_why_is_this_function_returning, text: "Why is this function returning null", group: engineer}
+  - {id: te_refactor_this_into_smaller_functions, text: "Refactor this into smaller functions", group: engineer}
+  - {id: te_push_it_to_main, text: "Push it to main", group: engineer}
+  - {id: te_can_you_review_my_pull, text: "Can you review my pull request", group: engineer}
+  - {id: te_add_a_test_for_the, text: "Add a test for the empty case", group: engineer}
+  - {id: te_what_does_this_error_message, text: "What does this error message mean", group: engineer}
+  - {id: te_check_the_logs_for_the, text: "Check the logs for the failed job", group: engineer}
+  - {id: te_revert_the_last_commit, text: "Revert the last commit", group: engineer}
+  - {id: te_rename_this_variable_to_something, text: "Rename this variable to something clearer", group: engineer}
+  - {id: te_show_me_the_diff_before, text: "Show me the diff before you commit", group: engineer}
+  - {id: te_update_the_readme_with_the, text: "Update the readme with the new steps", group: engineer}
+  - {id: te_the_build_is_green_ship, text: "The build is green, ship it", group: engineer}
+  - {id: te_merge_it_once_the_checks, text: "Merge it once the checks pass", group: engineer}
+  - {id: te_run_the_linter_on_the, text: "Run the linter on the whole project", group: engineer}
+  - {id: te_explain_what_this_file_does, text: "Explain what this file does", group: engineer}
+  - {id: te_fix_the_flaky_test_in, text: "Fix the flaky test in the login flow", group: engineer}
+  - {id: te_add_logging_around_the_network, text: "Add logging around the network call", group: engineer}
+  - {id: te_why_is_the_page_loading, text: "Why is the page loading so slowly", group: engineer}
+  - {id: te_delete_the_unused_imports, text: "Delete the unused imports", group: engineer}
+  - {id: te_write_a_short_commit_message, text: "Write a short commit message", group: engineer}
+  - {id: te_im_blocked_on_the_database, text: "I'm blocked on the database migration", group: engineer}
+  - {id: te_yesterday_i_fixed_the_payment, text: "Yesterday I fixed the payment bug", group: engineer}
+  - {id: te_today_im_working_on_the, text: "Today I'm working on the search page", group: engineer}
+  - {id: te_ill_pair_with_you_after, text: "I'll pair with you after lunch", group: engineer}
+  - {id: te_can_someone_look_at_my, text: "Can someone look at my comment", group: engineer}
+  - {id: te_deploy_the_fix_to_staging, text: "Deploy the fix to staging", group: engineer}
+  - {id: te_roll_back_the_last_release, text: "Roll back the last release", group: engineer}
+  - {id: te_make_the_button_bigger_on, text: "Make the button bigger on mobile", group: engineer}
+  - {id: te_handle_the_error_and_try, text: "Handle the error and try again", group: engineer}
+  - {id: te_add_type_hints_to_this, text: "Add type hints to this module", group: engineer}
+  - {id: te_move_this_logic_into_a, text: "Move this logic into a helper", group: engineer}
+  - {id: te_is_there_a_faster_way, text: "Is there a faster way to do this", group: engineer}
+  - {id: te_keep_the_old_behaviour_behind, text: "Keep the old behaviour behind a flag", group: engineer}
+  - {id: te_let_me_know_when_the, text: "Let me know when the review is done", group: engineer}

@@ -1,0 +1,47 @@
+# General sentences: everyday messages and emails.
+#
+# The setup window's "Tune Lippy to your lips" step (lippy/onboarding.py) records one silent,
+# exaggerated take of each sentence it picks from here, for the personal tune-up (lippy/adapter.py).
+# Clips stay on this Mac (consent_version "local-only").
+#
+# ids are STABLE (clip file names use them): never renumber or reuse one. Text is shown to the user
+# as written; labels are lower-cased without punctuation (contrib.normalize_text).
+# Keep sentences 3-10 words, easy to mouth, with varied lip shapes; no names, no secrets.
+version: 1
+sentences:
+  - {id: tg_thanks_so_much_that_sounds, text: "Thanks so much, that sounds great", group: general}
+  - {id: tg_can_we_move_the_meeting, text: "Can we move the meeting to Friday", group: general}
+  - {id: tg_ill_be_there_in_ten, text: "I'll be there in ten minutes", group: general}
+  - {id: tg_let_me_know_if_you, text: "Let me know if you have any questions", group: general}
+  - {id: tg_have_a_lovely_weekend, text: "Have a lovely weekend", group: general}
+  - {id: tg_sorry_for_the_slow_reply, text: "Sorry for the slow reply", group: general}
+  - {id: tg_i_just_sent_you_the, text: "I just sent you the file", group: general}
+  - {id: tg_what_time_works_best_for, text: "What time works best for you", group: general}
+  - {id: tg_see_you_tomorrow_morning, text: "See you tomorrow morning", group: general}
+  - {id: tg_could_you_call_me_when, text: "Could you call me when you're free", group: general}
+  - {id: tg_im_running_a_little_late, text: "I'm running a little late", group: general}
+  - {id: tg_happy_birthday_hope_you_have, text: "Happy birthday, hope you have a great day", group: general}
+  - {id: tg_please_find_the_report_attached, text: "Please find the report attached", group: general}
+  - {id: tg_that_works_for_me, text: "That works for me", group: general}
+  - {id: tg_ill_follow_up_next_week, text: "I'll follow up next week", group: general}
+  - {id: tg_can_you_remind_me_about, text: "Can you remind me about this later", group: general}
+  - {id: tg_good_morning_how_was_your, text: "Good morning, how was your weekend", group: general}
+  - {id: tg_i_really_appreciate_your_help, text: "I really appreciate your help", group: general}
+  - {id: tg_lets_grab_a_coffee_on, text: "Let's grab a coffee on Monday", group: general}
+  - {id: tg_the_weather_is_lovely_today, text: "The weather is lovely today", group: general}
+  - {id: tg_im_working_from_home_today, text: "I'm working from home today", group: general}
+  - {id: tg_please_send_me_the_address, text: "Please send me the address", group: general}
+  - {id: tg_we_should_catch_up_soon, text: "We should catch up soon", group: general}
+  - {id: tg_thank_you_for_your_patience, text: "Thank you for your patience", group: general}
+  - {id: tg_ive_booked_a_table_for, text: "I've booked a table for two", group: general}
+  - {id: tg_shall_we_meet_at_the, text: "Shall we meet at the usual place", group: general}
+  - {id: tg_looking_forward_to_hearing_from, text: "Looking forward to hearing from you", group: general}
+  - {id: tg_do_you_need_anything_from, text: "Do you need anything from the shop", group: general}
+  - {id: tg_ill_pick_up_the_groceries, text: "I'll pick up the groceries on the way home", group: general}
+  - {id: tg_congratulations_on_the_new_job, text: "Congratulations on the new job", group: general}
+  - {id: tg_could_you_take_a_look, text: "Could you take a look when you get a chance", group: general}
+  - {id: tg_just_checking_in_on_this, text: "Just checking in on this", group: general}
+  - {id: tg_im_happy_to_help_with, text: "I'm happy to help with that", group: general}
+  - {id: tg_let_me_check_and_get, text: "Let me check and get back to you", group: general}
+  - {id: tg_have_a_safe_trip_home, text: "Have a safe trip home", group: general}
+  - {id: tg_feel_free_to_call_me, text: "Feel free to call me any time", group: general}

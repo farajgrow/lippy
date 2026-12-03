@@ -1,0 +1,63 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Downloaded, never committed (see MODEL_LICENSE.md)
+/third_party
+/models
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# Build output
+dist/
+build/
+*.dmg
+
+# Secrets: keys live in ~/Library/Application Support/Lippy/env, never in the repo
+.env
+.env.*
+/env
+*.key
+*.pem
+*.p12
+*.p8
+*.mobileprovision
+*.keychain
+*.keychain-db
+backend/supabase/.temp/
+backend/supabase/.branches/
+backend/.env*
+
+# Personal data: faces, history, corrections, contributed clips
+recordings/
+contrib/
+contributions/
+data/contrib/
+data/calibration.jsonl
+data/wake/
+data/memory.json
+data/history.jsonl
+*.mp4
+*.mov
+*.webm
+*.avi
+diagnostics*.zip
+Lippy-diagnostics*.zip
+.eval_cache/
+
+# Local-only scanner config (personal names to check for); see tools/scan_public.py
+tools/scan_names.txt
+
+# Editors, OS, agents
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.claude/
+/recordings

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Hardened-runtime entitlements for the release Lippy.app (tools/build_release.sh).
+     Not sandboxed: Lippy pastes into other apps (Accessibility) and listens for a global hotkey. -->
+<plist version="1.0">
+<dict>
+	<!-- The hardened runtime blocks camera access unless this is present. -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<!-- Reading the browser tab title via Apple Events (lippy/context.py). -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<!-- Python extension modules and pip wheels are signed by us at build time, but keep library
+	     validation off so an ad-hoc / differently-signed build (no Team ID) can still load them. -->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+	<!-- Not needed (tested 2026-11-22: FaceMesh, lip model on MPS, ctypes callbacks, PyObjC blocks,
+	     pynput hotkey all work without it). If a future dependency JITs and crashes with a
+	     code-signing fault, add com.apple.security.cs.allow-unsigned-executable-memory or allow-jit. -->
+</dict>
+</plist>

@@ -1,0 +1,7 @@
+# Stage-demo sentences. Loaded only with --demo / LIPPY_DEMO=1, never in normal use.
+# Replace them with your own demo lines; keep names and personal details out of this file.
+demo_intro: "Hello everyone, it's so nice to meet you. I'm presenting Lippy, and it's already picking up perfectly fine."
+demo_millionaire: "ChatGPT, make me a millionaire in 30 days."
+demo_run_all_tests: "Run all tests."
+demo_b2b: "I love B2B SaaS."
+demo_thanks: "Thank you, everyone. Any questions?"

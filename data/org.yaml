@@ -1,0 +1,8 @@
+# Organisation profile used when LIPPY_ORG is not set. See lippy/org.py for the format.
+# For a company profile, copy data/orgs/tanda.yaml to data/orgs/<name>.yaml, edit it,
+# and set LIPPY_ORG=<name> (in the environment or in ~/Library/Application Support/Lippy/env).
+org_name: ""
+persona: >
+  A software engineer, often prompting an AI coding tool such as Claude Code or an IDE chat.
+dictionary: []
+phrases: {}
