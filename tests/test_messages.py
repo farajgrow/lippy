@@ -33,13 +33,13 @@ def test_every_catalog_entry_is_friendly():
         assert m.title and "Error" not in m.title and "repr" not in m.title
         assert bool(m.action) == bool(m.action_label), kind
         if m.action:
-            assert (m.action in ("key", "permissions", "camera_check", "diagnostics", "setup", "model_fix")
+            assert (m.action in ("key", "permissions", "camera_check", "diagnostics", "setup", "model_fix", "cleanup_choice")
                     or m.action.startswith(("settings:", "url:https://"))), m.action
 
 
 def test_actions_for_key_and_camera():
-    assert messages.for_kind("no_key").action == "key"
-    assert messages.for_kind("no_key").action_label == "Add key"
+    assert messages.for_kind("no_key").action == "cleanup_choice"
+    assert messages.for_kind("no_key").action_label == "Choose…"
     assert messages.for_kind("invalid_key").action == "key"
     assert messages.for_kind("camera_denied").action == "settings:camera"
     assert messages.for_kind("no_accessibility").action == "settings:accessibility"

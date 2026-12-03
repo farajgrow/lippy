@@ -10,6 +10,7 @@ opencv-python
 numpy<2
 gdown
 anthropic
+mlx-lm   # offline repair step (lippy/local_llm.py); Apple Silicon only
 pynput
 pyobjc-core
 pyobjc-framework-Cocoa

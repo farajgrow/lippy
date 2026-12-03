@@ -145,7 +145,7 @@ def main(argv=None) -> int:
         print(f"venv active: {venv_active} {venv_site}")
         ok &= venv_active
     for name in ("numpy", "cv2", "mediapipe", "torch", "AppKit", "AVFoundation", "ServiceManagement",
-                 "WebKit", "pynput", "anthropic"):
+                 "WebKit", "pynput", "anthropic", "mlx_lm"):
         t0 = time.time()
         try:
             mod = __import__(name)

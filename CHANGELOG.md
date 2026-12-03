@@ -11,6 +11,12 @@ so write entries for users: what changed for them, in plain language. Add new en
 
 ## [Unreleased]
 
+### Added
+- **Works without a Claude key.** Lippy can now use a free offline model (2.3 GB, downloaded once)
+  to turn lip readings into text, so you can try it without an Anthropic account. Nothing you mouth
+  leaves your Mac. It's less accurate than Claude, so Claude stays the default when you've added a
+  key. Choose in the menu bar: **Offline Model…**
+
 ### Changed
 - **Long dictations.** Paragraph-length messages (up to 2 minutes, was 30 s) are no longer cut off.
   Past 10 s Lippy splits what you mouth at your natural pauses and reads each piece while you are

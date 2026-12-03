@@ -84,7 +84,7 @@ def _decide(hyps, airpods, ctx, level, face_present, clean_fn, snap_fn, phrases,
         airpods = None          # AirPods (subvox) integration is off: ignore any stray event
     phrases = _phrases(phrases)
     if clean_fn is None:
-        from lippy.cleanup import clean as clean_fn
+        clean_fn = _default_clean()
     if snap_fn is None:
         from lippy.snap import snap as snap_fn
     raw_best = hyps[0].text if hyps else ""
@@ -134,6 +134,18 @@ def _decide(hyps, airpods, ctx, level, face_present, clean_fn, snap_fn, phrases,
     res.raw_best = raw_best
     res.latency_s = time.monotonic() - t0
     return res
+
+
+def _default_clean():
+    """cleanup.clean (Claude), or local_llm.clean when the offline model is the engine now."""
+    try:
+        from lippy import local_llm
+        if local_llm.engine() == "local":
+            return local_llm.clean
+    except Exception:  # noqa: BLE001
+        pass
+    from lippy.cleanup import clean
+    return clean
 
 
 def _load_judge(judge):

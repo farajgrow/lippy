@@ -288,6 +288,9 @@ class MenuBar:
         onboarding = _optional("lippy.onboarding")
         if onboarding is not None and hasattr(onboarding, "show"):
             self._add("Set up Lippy…", "setup", lambda: onboarding.show(self.app))
+        local_setup = _optional("lippy.local_setup")
+        if local_setup is not None and hasattr(local_setup, "show"):
+            self._add("Offline Model…", "offline", lambda: local_setup.show(self.app))
         updater = _optional("lippy.updater")
         if updater is not None and _safe_bool(getattr(updater, "available", None)):
             self._add("Check for Updates…", "updates", updater.check_for_updates)
