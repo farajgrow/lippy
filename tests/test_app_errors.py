@@ -47,10 +47,10 @@ def shown(a):
 def test_fail_with_message_shows_title_detail_button(app):
     app._fail(messages.for_kind("no_key"))
     (title, detail, label, on_action), = shown(app)
-    assert title == "Add your Claude key" and label == "Add key" and callable(on_action)
+    assert title == "Add a Claude key or use the free offline model" and label == "Choose…" and callable(on_action)
     assert "API key" in detail
     ev = [e for e in app.events_seen if e["kind"] == "state" and e["state"] == "error"][-1]
-    assert ev["kind"] == "state" and ev["text"] == "Add your Claude key"
+    assert ev["kind"] == "state" and ev["text"] == "Add a Claude key or use the free offline model"
 
 
 def test_fail_with_raw_note_is_mapped(app):
@@ -63,7 +63,7 @@ def test_begin_without_key_asks_for_key(app, monkeypatch):
     app.reader_ready.set()
     app._begin("key")
     assert app.state == AppState.ERROR
-    assert shown(app)[-1][0] == "Add your Claude key"
+    assert shown(app)[-1][0] == "Add a Claude key or use the free offline model"
 
 
 def test_begin_while_downloading_shows_percent(app, monkeypatch):
@@ -83,7 +83,7 @@ def test_claude_error_note_from_cleanup(app):
     res = CleanResult(text="", confidence=0.0, matched_phrase=None, source="claude", raw_best="x",
                       latency_s=0.1, notes='error: TypeError: "Could not resolve authentication method."')
     app._show_result(res, "x")
-    assert shown(app)[-1][0] == "Add your Claude key"
+    assert shown(app)[-1][0] == "Add a Claude key or use the free offline model"
 
 
 def _practice_res(text="Run the tests."):

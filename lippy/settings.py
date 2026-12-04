@@ -51,7 +51,10 @@ DEFAULTS: dict[str, Any] = {
     "cleanup_level": "light",          # "light" | "full"
     "claude_model": "claude-opus-5-5",
     "claude_fast": True,               # Opus fast mode
-    "smart_routing": False,            # easy utterances (top guesses agree) -> Sonnet instead of Opus
+    "smart_routing": False,
+    "cleanup_engine": "auto",          # "auto" (Claude with a key, else the offline model) | "claude" |
+                                       # "local" (lippy/local_llm.py: no key, nothing leaves the Mac)
+    "local_model": "standard",         # offline model (lippy/local_llm.py MODELS)            # easy utterances (top guesses agree) -> Sonnet instead of Opus
     "app_styles": {},                  # bundle id -> style, merged over config.APP_STYLES
     # context / accuracy
     "org": "",                         # "" = generic (data/org.yaml); "tanda" = data/orgs/tanda.yaml

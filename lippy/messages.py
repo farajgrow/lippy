@@ -19,6 +19,7 @@ pure and testable:
     "model_manual"         open the model's download link in the browser
     "model_locate"         choose a downloaded model file (verified, then put in place)
     "model_retry"          try the model download again
+    "cleanup_choice"       choose Claude (add a key) or the offline model (download / switch)
     None                   no button
 
 Never raises: anything unrecognised becomes a generic "Something went wrong" with a short,
@@ -51,9 +52,17 @@ class Message:
 _M = Message
 CATALOG: dict[str, Message] = {
     # Claude / network
-    "no_key": _M("no_key", "Add your Claude key",
-                 "Lippy needs your own Claude API key to turn lip readings into text.",
-                 "Add key", "key"),
+    "no_key": _M("no_key", "Add a Claude key or use the free offline model",
+                 "Lippy needs Claude (your own API key) or its offline model to turn lip readings "
+                 "into text.", "Choose…", "cleanup_choice"),
+    "local_missing": _M("local_missing", "Download the offline model",
+                        "Lippy is set to the offline model, but it isn't downloaded yet.",
+                        "Choose…", "cleanup_choice"),
+    "local_downloading": _M("local_downloading", "The offline model is still downloading",
+                            "You can dictate as soon as it finishes."),
+    "local_error": _M("local_error", "The offline model couldn't finish that",
+                      "Try again. If it keeps happening, send us diagnostics.",
+                      "Copy diagnostics", "diagnostics"),
     "invalid_key": _M("invalid_key", "Your Claude key didn't work",
                       "It may have been revoked or mistyped. Paste a fresh key from the Anthropic console.",
                       "Update key", "key"),
@@ -125,6 +134,8 @@ def for_kind(kind: str, **fmt) -> Message:
     """The catalogue entry for `kind` ("internal" if unknown). Keyword args customise it:
     percent=43 (model_downloading), detail="..." / title="..." override."""
     m = CATALOG.get(kind) or CATALOG["internal"]
+    if kind == "local_downloading" and fmt.get("percent") is not None:
+        m = replace(m, title=f"Downloading the offline model… {int(fmt['percent'])}%")
     if kind == "model_downloading" and fmt.get("percent") is not None:
         m = replace(m, title=f"Downloading the lip-reading model… {int(fmt['percent'])}%",
                     detail="You can dictate as soon as it finishes.")
@@ -190,6 +201,10 @@ def classify(text: str) -> Optional[str]:
                               "network is unreachable", "connecterror", "connection refused",
                               "urlerror")):
         return "network"
+    if low.startswith("local model") and "not downloaded" in low:
+        return "local_missing"
+    if low.startswith("local model"):
+        return "local_error"
     if low.startswith("refused"):
         return "refused"
     if "lip-reading model failed to load" in low:

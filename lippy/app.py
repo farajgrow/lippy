@@ -623,6 +623,12 @@ class SilentApp:
         # away, and only a clip that finishes before the warm-up waits for it.
         threading.Thread(target=self._warm_up, name="vsr-warmup", daemon=True).start()
         self.reader_ready.set()
+        try:   # offline repair step: load it now so the first dictation isn't slow
+            from lippy import local_llm
+            if local_llm.engine(has_claude=self._has_claude_access()) == "local":
+                local_llm.warm()
+        except Exception as e:  # noqa: BLE001
+            self._log(f"offline model warm-up failed: {e!r}")
         if not getattr(self.args, "smoke_test", False):
             from lippy import learn
             self.autotuner = learn.start_auto(self, log=self._log)   # background re-tuning
@@ -745,11 +751,11 @@ class SilentApp:
             if idle and not self._editing():
                 self._fail(self._model_not_ready_msg())
             return
-        if not self._has_claude_access():
+        if not self._has_cleanup():
             with self.lock:
                 idle = self.state in (AppState.IDLE, AppState.ERROR)
             if idle and not self._editing():
-                self._fail(self._msg("no_key"))
+                self._fail(self._no_cleanup_msg())
             return
         from lippy.context import frontmost
         with self.lock:
@@ -775,9 +781,10 @@ class SilentApp:
             self._start_long(self.utt)
         self._camera_full_rate()
         self._log(f"listening ({trigger})")
-        # Warm the Claude connection while the user is still mouthing (saves ~0.3-1 s on the call).
-        from lippy import cleanup
-        threading.Thread(target=cleanup.warm, daemon=True).start()
+        # Warm the Claude connection (or load the offline model) while the user is still mouthing.
+        from lippy import cleanup, local_llm
+        warm = local_llm.warm if local_llm.engine() == "local" else cleanup.warm
+        threading.Thread(target=warm, daemon=True).start()
 
     def _end_from_key(self) -> None:
         if getattr(self, "capture_sink", None) is not None and self._to_capture("stop"):
@@ -1196,6 +1203,21 @@ class SilentApp:
             return self._msg("setup_needed")
         return self._msg("model_loading")
 
+    def _has_cleanup(self) -> bool:
+        """A repair step is ready: Claude (key / signed in) or the downloaded offline model."""
+        from lippy import local_llm
+        return local_llm.engine(has_claude=self._has_claude_access()) is not None
+
+    def _no_cleanup_msg(self):
+        from lippy import local_llm
+        p = local_llm.download_progress()
+        if p is not None:
+            return self._msg("local_downloading", percent=p * 100)
+        import lippy.settings as st
+        if st.get("cleanup_engine", "auto") == "local":
+            return self._msg("local_missing")
+        return self._msg("no_key")
+
     def _has_claude_access(self) -> bool:
         from lippy import keystore
         if keystore.has_api_key():
@@ -1236,6 +1258,9 @@ class SilentApp:
             elif action == "diagnostics":
                 from lippy import diagnostics
                 diagnostics.copy_diagnostics(self)
+            elif action == "cleanup_choice":
+                from lippy import local_setup
+                local_setup.show(self)
             elif action.startswith("model_"):
                 from lippy import model_recovery
                 model_recovery.run(self, action)
